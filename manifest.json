@@ -1,0 +1,21 @@
+{
+  "name": "Gia Phả Dòng Họ",
+  "short_name": "Gia Phả",
+  "description": "Ứng dụng gia phả dòng họ: cây gia phả, vai vế, xưng hô, sao lưu dữ liệu, chạy offline.",
+  "id": "./index.html",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "vi",
+  "dir": "ltr",
+  "background_color": "#f7efe0",
+  "theme_color": "#7a2e0e",
+  "categories": ["lifestyle", "education", "productivity"],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

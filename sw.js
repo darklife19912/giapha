@@ -15,8 +15,6 @@ const OPTIONAL = [
   "./Khung.png",
   "./rong.png",
   "./Vien2.png",
-  "./Th%E1%BA%BB.png",
-  "./The%CC%89.png",
   "./The.png"
 ];
 const NAV_TIMEOUT_MS = 4000;

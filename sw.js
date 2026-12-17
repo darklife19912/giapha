@@ -1,5 +1,5 @@
 /* Gia Phả Dòng Họ — Service Worker: chạy offline + tự cập nhật theo website */
-const VERSION = "1.0.0";   // tăng số này mỗi lần phát hành để làm mới toàn bộ bộ nhớ đệm
+const VERSION = "1.1.0";   // tăng số này mỗi lần phát hành để làm mới toàn bộ bộ nhớ đệm
 const CACHE = "giapha-" + VERSION;
 
 const CORE = [
@@ -15,6 +15,8 @@ const OPTIONAL = [
   "./Khung.png",
   "./rong.png",
   "./Vien2.png",
+  "./Th%E1%BA%BB.png",
+  "./The%CC%89.png",
   "./The.png"
 ];
 const NAV_TIMEOUT_MS = 4000;
@@ -86,7 +88,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.endsWith("/sw.js") || url.pathname.includes("/.well-known/")) return;
+  if (url.pathname.endsWith("/sw.js") || url.pathname.includes("/.well-known/") || url.pathname.endsWith("/giapha-data.json")) return;   // dữ liệu gia phả luôn lấy từ mạng
   if (req.mode === "navigate" || url.pathname.endsWith("/index.html") || url.pathname.endsWith("/")) {
     event.respondWith(networkFirstPage());
     return;

@@ -38,3 +38,11 @@ Thay `giapha.example.com` bằng tên miền thật của bạn trong `twa-manif
 2. Ứng dụng tự kiểm tra khi mở, mỗi 30 phút và khi quay lại màn hình; có bản mới sẽ tự tải về và tải lại trang. Hoặc bấm nút "🔄 Cập nhật" ở thanh dưới cùng bên trái.
 3. Không cần cài lại APK khi chỉ đổi nội dung website. Chỉ build và cài lại APK khi đổi tên, biểu tượng, màu, `packageId` hoặc `host` (khi đó tăng `appVersionCode` và `appVersionName` trong `twa-manifest.json`, rồi `bubblewrap update` và `bubblewrap build`).
 4. Dữ liệu gia phả lưu ngay trên điện thoại (localStorage + IndexedDB) nên không bị mất khi cập nhật, nhưng vẫn nên bấm "💾 Sao lưu" định kỳ và giữ nguyên tên miền (đổi tên miền sẽ coi như ứng dụng mới, mất dữ liệu cũ nếu chưa sao lưu).
+
+## Đồng bộ dữ liệu gia phả qua website (tùy chọn, dùng cho nhiều thiết bị)
+Bấm nút "☁ Đồng bộ" ở thanh dưới cùng bên trái. Dữ liệu được lưu thành file `giapha-data.json` ngay trong kho GitHub của website; mỗi lần chỉnh sửa, số "Dữ liệu vN" tự tăng.
+1. Thiết bị **ghi** dữ liệu: tạo mã truy cập tại GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token. Chọn đúng kho của website, quyền Permissions → Contents = Read and write. Dán mã vào ô "Mã truy cập", bấm "Lưu cấu hình" rồi "Kiểm tra kết nối". Mã chỉ lưu trên máy đó.
+2. Thiết bị chỉ **xem**: để trống mã; ứng dụng tự đọc file `giapha-data.json` công khai trên website (có thể chậm vài phút sau mỗi lần ghi).
+3. Khi chỉnh sửa và có mạng: ứng dụng tự đẩy dữ liệu lên sau khoảng 3 giây. Mất mạng thì chờ, có mạng lại tự đồng bộ.
+4. Khi mở ứng dụng, khi quay lại màn hình và mỗi 5 phút: tự nhận dữ liệu mới từ website. Nếu cả hai nơi cùng thay đổi, ứng dụng tự gộp theo từng người (người nào sửa sau cùng thì giữ), có sao lưu tự động trước khi gộp.
+5. Ứng dụng vẫn chạy offline bằng dữ liệu trên máy. Nút "💾 Sao lưu" vẫn nên dùng định kỳ. Nếu kho là riêng tư thì thiết bị không có mã không đọc được dữ liệu.

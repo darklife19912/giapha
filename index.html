@@ -351,6 +351,20 @@ body { margin:0; background:#f7efe0; color:#3b1f0b; overflow-x:hidden; }
   cursor: pointer; font-size: 13px; font-weight: bold;
 }
 #data-bar button:hover { background: #a63c12; }
+#data-bar #db-sync-btn { background: #6a4c93; }
+#data-bar #db-sync-btn:hover { background: #553a79; }
+#db-ver { font-weight: bold; color: #7a2e0e; }
+#db-sync.warn { color: #b3261e; font-weight: bold; }
+#sync-modal .sy-row { display: flex; flex-direction: column; gap: 3px; margin: 7px 0; font-size: 13px; color: #5d4037; }
+#sync-modal .sy-row input[type=text], #sync-modal .sy-row input[type=password] {
+  padding: 7px 9px; border: 1px solid #c9a27e; border-radius: 5px; font-size: 14px; background: #fff;
+}
+#sync-modal .sy-help { font-size: 12px; line-height: 1.5; color: #6b4a2e; background: #f6ead3; border: 1px dashed #c9a27e; border-radius: 6px; padding: 8px 10px; }
+#sync-modal .sy-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+#sync-modal .sy-actions button { padding: 7px 12px; background: #2e7d32; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: bold; }
+#sync-modal .sy-actions button.alt { background: #2e6b8a; }
+#sync-modal .sy-actions button.dark { background: #7a2e0e; }
+#sync-modal #sy-msg { margin-top: 8px; font-size: 13px; min-height: 18px; }
 #data-bar #db-update { background: #2e7d32; }
 #data-bar #db-update:hover { background: #1b5e20; }
 #app-toast {
@@ -382,20 +396,20 @@ body { margin:0; background:#f7efe0; color:#3b1f0b; overflow-x:hidden; }
 #data-warn .dw-msg { flex: 1; }
 #data-warn button { padding: 4px 9px; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold; background: #7a2e0e; color: #fff; }
 #data-warn button.dw-x { background: transparent; color: inherit; font-size: 16px; padding: 0 6px; }
-#restore-modal { position: fixed; inset: 0; z-index: 4000; background: rgba(0,0,0,.55); display: none; align-items: center; justify-content: center; }
-#restore-modal.show { display: flex; }
-#restore-modal .rm-box {
+#restore-modal, #sync-modal { position: fixed; inset: 0; z-index: 4000; background: rgba(0,0,0,.55); display: none; align-items: center; justify-content: center; }
+#restore-modal.show, #sync-modal.show { display: flex; }
+#restore-modal .rm-box, #sync-modal .rm-box {
   background: #fffaf2; border: 3px solid #7a2e0e; border-radius: 10px; padding: 16px 18px;
   width: min(560px, 94vw); max-height: 86vh; overflow: auto; box-shadow: 0 10px 30px rgba(0,0,0,.5);
 }
-#restore-modal h3 { margin: 0 0 8px; color: #7a2e0e; }
-#restore-modal .rm-file {
+#restore-modal h3, #sync-modal h3 { margin: 0 0 8px; color: #7a2e0e; }
+#restore-modal .rm-file, #sync-modal .rm-file {
   display: inline-block; padding: 8px 14px; background: #2e6b8a; color: #fff; border-radius: 5px;
   cursor: pointer; font-weight: bold; font-size: 14px; margin: 6px 0 12px;
 }
-#restore-modal .rm-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px dashed #d4b896; font-size: 13px; }
-#restore-modal .rm-item button { padding: 4px 10px; background: #2e7d32; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold; }
-#restore-modal .rm-close { margin-top: 12px; padding: 6px 14px; background: #7a2e0e; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+#restore-modal .rm-item, #sync-modal .rm-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px dashed #d4b896; font-size: 13px; }
+#restore-modal .rm-item button, #sync-modal .rm-item button { padding: 4px 10px; background: #2e7d32; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold; }
+#restore-modal .rm-close, #sync-modal .rm-close { margin-top: 12px; padding: 6px 14px; background: #7a2e0e; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
 .spouse-field { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .spouse-field .field-title { font-weight: bold; color: #7a2e0e; }
 .spouse-row { display: flex; gap: 6px; align-items: center; }
@@ -628,7 +642,7 @@ td img.deceased { filter: grayscale(100%); }
     print-color-adjust: exact !important;
     min-height: auto; padding: 0; height: auto !important; cursor: default;
   }
-  #tree-zoom-ctrl, #data-bar, #data-warn, #restore-modal, #app-toast { display: none !important; }
+  #tree-zoom-ctrl, #data-bar, #data-warn, #restore-modal, #sync-modal, #app-toast { display: none !important; }
   #tree-zoom-box { width: auto !important; height: auto !important; }
   #tree-content { position: static !important; transform: none !important; width: auto !important; }
   .clan-frame { width: auto !important; min-width: 0 !important; }
@@ -697,7 +711,10 @@ td img.deceased { filter: grayscale(100%); }
 <div id="data-bar">
   <button type="button" id="db-backup" title="Tải file sao lưu JSON (nội tộc + ngoại tộc)">💾 Sao lưu</button>
   <button type="button" id="db-restore" title="Phục hồi từ file JSON hoặc bản sao lưu tự động">♻ Phục hồi</button>
-  <button type="button" id="db-update" title="Kiểm tra bản cập nhật từ website">🔄 Cập nhật</button>
+  <button type="button" id="db-update" title="Kiểm tra bản cập nhật ứng dụng từ website">🔄 Cập nhật</button>
+  <button type="button" id="db-sync-btn" title="Đồng bộ dữ liệu gia phả qua website">☁ Đồng bộ</button>
+  <span id="db-ver"></span>
+  <span id="db-sync"></span>
   <span id="db-status">Đang kiểm tra…</span>
 </div>
 <div id="restore-modal">
@@ -708,6 +725,29 @@ td img.deceased { filter: grayscale(100%); }
     <div><b style="color:#7a2e0e;">Bản sao lưu tự động trong trình duyệt (IndexedDB):</b></div>
     <div id="rm-list"></div>
     <button type="button" class="rm-close" id="rm-close">Đóng</button>
+  </div>
+</div>
+
+<div id="sync-modal">
+  <div class="rm-box">
+    <h3>☁ Đồng bộ dữ liệu gia phả qua website</h3>
+    <div class="sy-help">
+      Dữ liệu được lưu thành file <b>giapha-data.json</b> trong kho GitHub của website. Mỗi lần chỉnh sửa (khi có mạng) ứng dụng tự đẩy lên và <b>tăng số phiên bản dữ liệu</b>; các thiết bị khác tự nhận khi mở hoặc mỗi 5 phút.
+      Muốn <b>ghi</b> dữ liệu lên website cần mã truy cập (chỉ lưu trên máy này): GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token → chọn đúng kho của website → Permissions: <b>Contents = Read and write</b>. Thiết bị chỉ để xem thì không cần mã.
+    </div>
+    <label class="sy-row">Tài khoản (owner)<input type="text" id="sy-owner" autocomplete="off"></label>
+    <label class="sy-row">Kho (repository)<input type="text" id="sy-repo" autocomplete="off"></label>
+    <label class="sy-row">Nhánh<input type="text" id="sy-branch" autocomplete="off"></label>
+    <label class="sy-row">Đường dẫn file dữ liệu<input type="text" id="sy-path" autocomplete="off"></label>
+    <label class="sy-row">Mã truy cập (token) — để trống nếu chỉ xem<input type="password" id="sy-token" autocomplete="off" placeholder="github_pat_..."></label>
+    <label class="sy-row" style="flex-direction:row;align-items:center;gap:6px;"><input type="checkbox" id="sy-auto"> Tự động đồng bộ khi chỉnh sửa và khi có mạng</label>
+    <div class="sy-actions">
+      <button type="button" id="sy-save">Lưu cấu hình</button>
+      <button type="button" id="sy-test" class="alt">Kiểm tra kết nối</button>
+      <button type="button" id="sy-now" class="dark">Đồng bộ ngay</button>
+      <button type="button" id="sy-close" class="alt">Đóng</button>
+    </div>
+    <div id="sy-msg"></div>
   </div>
 </div>
 
@@ -1707,12 +1747,47 @@ function normalizeRelations() {
   });
 }
 
-function saveBoth() {
+/* Mỗi thành viên có dấu thời gian sửa đổi (updatedAt); thành viên bị xóa được ghi "bia mộ" (tombstone)
+   để gộp dữ liệu giữa các thiết bị. Số phiên bản dữ liệu tăng mỗi khi có chỉnh sửa. */
+let memberSigs = null;
+function memberSig(m) { const c = Object.assign({}, m); delete c.updatedAt; return JSON.stringify(c); }
+function initMemberSigs() {
+  memberSigs = new Map();
+  members.concat(membersNgoai).forEach(m => memberSigs.set(m.id, memberSig(m)));
+}
+function getTomb() { try { return JSON.parse(localStorage.getItem("giapha_tomb_v1") || "{}") || {}; } catch(e) { return {}; } }
+function setTomb(t) {
+  const ids = Object.keys(t);
+  if (ids.length > 500) { ids.sort((a, b) => t[a] - t[b]).slice(0, ids.length - 500).forEach(k => delete t[k]); }
+  try { localStorage.setItem("giapha_tomb_v1", JSON.stringify(t)); } catch(e) {}
+}
+function stampChanges() {
+  const now = Date.now(), all = members.concat(membersNgoai), next = new Map();
+  let changed = false;
+  const tomb = getTomb();
+  all.forEach(m => {
+    const sg = memberSig(m);
+    next.set(m.id, sg);
+    if (!memberSigs || memberSigs.get(m.id) !== sg) { m.updatedAt = now; changed = true; if (tomb[m.id]) delete tomb[m.id]; }
+  });
+  if (memberSigs) memberSigs.forEach((sg, id) => { if (!next.has(id)) { tomb[id] = now; changed = true; } });
+  memberSigs = next;
+  setTomb(tomb);
+  return changed;
+}
+function refreshAfterData() {
   normalizeRelations();
   persistNow();
   renderTable();
   renderTree();
   refreshSelects();
+}
+function saveBoth() {
+  normalizeRelations();
+  const changed = stampChanges();
+  if (changed) writeMeta({ dataVersion: (readMeta().dataVersion || 0) + 1, dataEditedAt: Date.now() });
+  refreshAfterData();
+  if (changed) scheduleSyncPush();
 }
 
 function findMemberAnywhere(id) {
@@ -1772,7 +1847,8 @@ function persistNow() {
   persistState.lastSaveAt = savedAt;
   persistState.dirty = true;
   persistState.unsaved = !lsOk;
-  idbSet(IDB_MAIN, { savedAt, noi: cloneJSON(members), ngoai: cloneJSON(membersNgoai) }).then(ok => {
+  const mv = readMeta();
+  idbSet(IDB_MAIN, { savedAt, noi: cloneJSON(members), ngoai: cloneJSON(membersNgoai), dataVersion: mv.dataVersion || 0, syncedVersion: mv.syncedVersion == null ? null : mv.syncedVersion }).then(ok => {
     persistState.idbOk = ok;
     persistState.unsaved = !persistState.lsOk && !ok;
     updateDataBar(); evaluateDataHealth();
@@ -1816,7 +1892,7 @@ async function loadBothStoresAsync() {
   const idbMain = await idbGet(IDB_MAIN);
   if (idbMain && Array.isArray(idbMain.noi)) {
     const ng = Array.isArray(idbMain.ngoai) ? idbMain.ngoai : [];
-    cands.push({ src: "IndexedDB", savedAt: idbMain.savedAt || 0, noi: idbMain.noi, ngoai: ng, count: idbMain.noi.length + ng.length });
+    cands.push({ src: "IndexedDB", savedAt: idbMain.savedAt || 0, noi: idbMain.noi, ngoai: ng, count: idbMain.noi.length + ng.length, dataVersion: idbMain.dataVersion, syncedVersion: idbMain.syncedVersion });
   }
   const snaps = await getSnapList();
   if (snaps.length) persistState.lastSnapAt = snaps[snaps.length - 1].savedAt;
@@ -1832,6 +1908,8 @@ async function loadBothStoresAsync() {
   if (best) {
     applyData(best.noi, best.ngoai);
     if (best.src !== "localStorage") persistState.restoredFrom = best.src;
+    if (best.src === "IndexedDB" && best.dataVersion != null && !readMeta().dataVersion)
+      writeMeta({ dataVersion: best.dataVersion, syncedVersion: best.syncedVersion == null ? undefined : best.syncedVersion });
   } else applyData([], []);
 
   const cur = members.length + membersNgoai.length;
@@ -1898,6 +1976,7 @@ function updateDataBar() {
   el.className = (p.unsaved || (!p.idbOk && !p.lsOk)) ? "warn" : "";
   el.textContent = `${p.unsaved ? "⚠ " : "✓ "}Đã lưu ${fmtTime(saved)}${durable} · Tự sao lưu ${fmtTime(p.lastSnapAt)} · File ${p.lastFileBackupAt ? new Date(p.lastFileBackupAt).toLocaleDateString("vi-VN") : "chưa có"}`;
   el.title = `Nơi lưu: ${where}\nLần lưu: ${fmtDateTime(saved)}\nTự sao lưu gần nhất: ${fmtDateTime(p.lastSnapAt)}\nSao lưu file gần nhất: ${fmtDateTime(p.lastFileBackupAt)}`;
+  setSyncStatus();
 }
 function evaluateDataHealth() {
   const box = document.getElementById("data-warn");
@@ -3413,6 +3492,221 @@ function createCard(m, isFounder = false) {
 }
 
 
+
+/* =========================================================================
+   ĐỒNG BỘ DỮ LIỆU GIA PHẢ QUA WEBSITE (file giapha-data.json trong kho GitHub)
+   - Khi chỉnh sửa và có mạng: tự đẩy lên, tăng số phiên bản dữ liệu.
+   - Khi mở ứng dụng / mỗi 5 phút / khi có mạng trở lại: tự nhận bản mới; nếu cả hai nơi đều đổi thì gộp theo từng người.
+   ========================================================================= */
+const SYNC_CFG_KEY = "giapha_sync_v1";
+const syncState = { busy: false, again: false, timer: null, error: "" };
+function defaultSyncCfg() {
+  let owner = "", repo = "";
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/i);
+  if (m) {
+    owner = m[1];
+    const seg = location.pathname.split("/").filter(Boolean)[0];
+    repo = (seg && !/\.html?$/i.test(seg)) ? seg : owner + ".github.io";
+  }
+  return { owner, repo, branch: "main", path: "giapha-data.json", token: "", auto: true };
+}
+function getSyncCfg() {
+  try { return Object.assign(defaultSyncCfg(), JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || "{}")); }
+  catch(e) { return defaultSyncCfg(); }
+}
+function setSyncCfg(c) { try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(c)); } catch(e) {} }
+function b64encodeUtf8(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+function b64decodeUtf8(b64) {
+  const bin = atob(String(b64).replace(/\s/g, ""));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+const encPath = (p) => String(p).split("/").map(encodeURIComponent).join("/");
+function ghHeaders(cfg, extra) {
+  return Object.assign({ "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+    cfg.token ? { "Authorization": "Bearer " + cfg.token } : {}, extra || {});
+}
+const ghBase = (cfg) => "https://api.github.com/repos/" + encodeURIComponent(cfg.owner) + "/" + encodeURIComponent(cfg.repo);
+
+function buildSyncPayload(version) {
+  return { app: "giapha-dong-ho", format: 3, version, updatedAt: new Date().toISOString(), noi: members, ngoai: membersNgoai, deleted: getTomb() };
+}
+/* Đọc dữ liệu trên website: có token → đọc qua API (luôn mới nhất); không token → đọc file công khai cùng website */
+async function fetchRemote(cfg) {
+  if (cfg.token && cfg.owner && cfg.repo) {
+    const res = await fetch(`${ghBase(cfg)}/contents/${encPath(cfg.path)}?ref=${encodeURIComponent(cfg.branch)}&_=${Date.now()}`, { headers: ghHeaders(cfg), cache: "no-store" });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(res.status === 401 || res.status === 403 ? "Mã truy cập không hợp lệ hoặc thiếu quyền" : "GitHub trả về lỗi " + res.status);
+    const j = await res.json();
+    let text;
+    if (j.content && j.encoding === "base64") text = b64decodeUtf8(j.content);
+    else {
+      const raw = await fetch(`${ghBase(cfg)}/git/blobs/${j.sha}`, { headers: ghHeaders(cfg, { "Accept": "application/vnd.github.raw+json" }), cache: "no-store" });
+      if (!raw.ok) throw new Error("Không đọc được file dữ liệu (" + raw.status + ")");
+      text = await raw.text();
+    }
+    return { data: JSON.parse(text), sha: j.sha };
+  }
+  const res = await fetch("./" + cfg.path + "?ts=" + Date.now(), { cache: "no-store" });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error("Website trả về lỗi " + res.status);
+  return { data: await res.json(), sha: null };
+}
+async function pushRemote(cfg, sha, version) {
+  const body = { message: `Cập nhật dữ liệu gia phả (v${version})`, content: b64encodeUtf8(JSON.stringify(buildSyncPayload(version))), branch: cfg.branch };
+  if (sha) body.sha = sha;
+  const res = await fetch(`${ghBase(cfg)}/contents/${encPath(cfg.path)}`, {
+    method: "PUT", headers: ghHeaders(cfg, { "Content-Type": "application/json" }), body: JSON.stringify(body)
+  });
+  let json = {}; try { json = await res.json(); } catch(e) {}
+  return { ok: res.ok, status: res.status, json };
+}
+async function adoptRemote(remote) {
+  await takeSnapshot("trước khi đồng bộ", true);
+  const d = remote.data;
+  applyData(cloneJSON(d.noi || []), cloneJSON(d.ngoai || []));
+  const tomb = getTomb(); Object.keys(d.deleted || {}).forEach(k => { tomb[k] = Math.max(tomb[k] || 0, d.deleted[k]); }); setTomb(tomb);
+  writeMeta({ dataVersion: d.version || 0, syncedVersion: d.version || 0, remoteSha: remote.sha || null, lastSyncAt: Date.now() });
+  initMemberSigs();
+  refreshAfterData();
+}
+async function mergeRemote(remote) {
+  await takeSnapshot("trước khi gộp dữ liệu", true);
+  const d = remote.data, tombL = getTomb(), tomb = Object.assign({}, d.deleted || {});
+  Object.keys(tombL).forEach(k => { tomb[k] = Math.max(tomb[k] || 0, tombL[k]); });
+  const map = new Map();
+  const put = (m, store, local) => {
+    const cur = map.get(m.id), t = m.updatedAt || 0;
+    if (!cur || t > (cur.m.updatedAt || 0) || (t === (cur.m.updatedAt || 0) && local)) map.set(m.id, { m, store });
+  };
+  (d.noi || []).forEach(m => put(m, "noi", false));
+  (d.ngoai || []).forEach(m => put(m, "ngoai", false));
+  members.forEach(m => put(m, "noi", true));
+  membersNgoai.forEach(m => put(m, "ngoai", true));
+  const noi = [], ngoai = [];
+  map.forEach(({ m, store }, id) => {
+    if (tomb[id] && tomb[id] >= (m.updatedAt || 0)) return;           // đã bị xóa ở nơi kia
+    (store === "ngoai" ? ngoai : noi).push(cloneJSON(m));
+  });
+  applyData(noi, ngoai);
+  setTomb(tomb);
+  writeMeta({ dataVersion: Math.max(readMeta().dataVersion || 0, d.version || 0) + 1, lastSyncAt: Date.now() });
+  initMemberSigs();
+  refreshAfterData();
+  appToast("Đã gộp thay đổi từ thiết bị khác vào dữ liệu hiện tại.", "ok", 5000);
+}
+function syncDirty() {
+  const m = readMeta();
+  return m.syncedVersion == null ? (members.length + membersNgoai.length > 0) : (m.dataVersion || 0) > m.syncedVersion;
+}
+async function syncNow(manual) {
+  if (syncState.busy) { syncState.again = true; return { ok: false, busy: true }; }
+  const cfg = getSyncCfg();
+  if (!navigator.onLine) { setSyncStatus(); return { ok: false, offline: true }; }
+  syncState.busy = true; syncState.error = ""; setSyncStatus();
+  let result = { ok: true };
+  try {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const meta = readMeta();
+      const L = meta.dataVersion || 0, S = meta.syncedVersion == null ? null : meta.syncedVersion;
+      const remote = await fetchRemote(cfg);
+      const R = remote && remote.data ? (remote.data.version || 0) : null;
+      const hasLocal = members.length + membersNgoai.length > 0;
+      let sha = remote ? remote.sha : null;
+      if (remote && remote.data) {
+        if (!hasLocal) { await adoptRemote(remote); appToast("Đã nạp dữ liệu từ website (v" + R + ").", "ok", 4000); result.pulled = true; break; }
+        if (S != null && R === S) { /* website chưa đổi kể từ lần đồng bộ trước */ }
+        else if (S != null && L === S) { await adoptRemote(remote); appToast("Đã cập nhật dữ liệu gia phả từ website (v" + R + ").", "ok", 4000); result.pulled = true; break; }
+        else { await mergeRemote(remote); }
+      }
+      if (!(cfg.token && cfg.owner && cfg.repo)) break;                // chỉ nhận, không có quyền ghi
+      if (!syncDirty()) break;
+      const version = readMeta().dataVersion || 0;
+      const r = await pushRemote(cfg, sha, version);
+      if (r.ok) {
+        writeMeta({ syncedVersion: version, remoteSha: r.json && r.json.content ? r.json.content.sha : null, lastSyncAt: Date.now() });
+        result.pushed = true;
+        break;
+      }
+      if ((r.status === 409 || r.status === 422) && attempt === 0) continue;   // trùng phiên bản → đọc lại rồi thử lại
+      throw new Error(r.status === 401 || r.status === 403 ? "Mã truy cập không hợp lệ hoặc thiếu quyền ghi (Contents: Read and write)" : (r.json && r.json.message) || ("GitHub trả về lỗi " + r.status));
+    }
+  } catch (e) {
+    syncState.error = e.message || String(e);
+    result = { ok: false, error: syncState.error };
+    if (manual) appToast("Đồng bộ thất bại: " + syncState.error, "warn", 6000);
+  }
+  syncState.busy = false;
+  persistState.lastSaveAt = persistState.lastSaveAt || Date.now();
+  updateDataBar();
+  if (syncState.again) { syncState.again = false; scheduleSyncPush(); }
+  return result;
+}
+function scheduleSyncPush() {
+  const cfg = getSyncCfg();
+  clearTimeout(syncState.timer);
+  setSyncStatus();
+  if (!cfg.auto || !cfg.token || !navigator.onLine) return;
+  syncState.timer = setTimeout(() => syncNow(false), 3000);
+}
+function setSyncStatus() {
+  const ver = document.getElementById("db-ver"), el = document.getElementById("db-sync");
+  if (!ver || !el) return;
+  const meta = readMeta(), cfg = getSyncCfg(), dirty = syncDirty();
+  ver.textContent = "Dữ liệu v" + (meta.dataVersion || 0);
+  let text, warn = false;
+  if (syncState.busy) text = "☁ Đang đồng bộ…";
+  else if (syncState.error) { text = "☁ Lỗi đồng bộ: " + syncState.error; warn = true; }
+  else if (!cfg.token) { text = dirty ? "☁ Chưa bật ghi lên website (bấm ☁ Đồng bộ)" : "☁ Chỉ nhận dữ liệu từ website"; warn = dirty; }
+  else if (!navigator.onLine) { text = dirty ? "☁ Offline — sẽ tự đồng bộ khi có mạng" : "☁ Offline"; warn = dirty; }
+  else text = dirty ? "☁ Chờ đồng bộ…" : "☁ Đã đồng bộ " + fmtTime(meta.lastSyncAt);
+  el.textContent = "· " + text + " ·";
+  el.className = warn ? "warn" : "";
+  el.title = `Phiên bản dữ liệu: v${meta.dataVersion || 0}\nĐã đồng bộ đến: ${meta.syncedVersion == null ? "chưa" : "v" + meta.syncedVersion}\nLần đồng bộ gần nhất: ${fmtDateTime(meta.lastSyncAt)}`;
+}
+function initSync() {
+  const $ = (id) => document.getElementById(id);
+  const modal = $("sync-modal"), msg = (t, ok) => { $("sy-msg").textContent = t; $("sy-msg").style.color = ok === false ? "#b3261e" : "#2e7d32"; };
+  const fill = () => { const c = getSyncCfg(); $("sy-owner").value = c.owner; $("sy-repo").value = c.repo; $("sy-branch").value = c.branch; $("sy-path").value = c.path; $("sy-token").value = c.token; $("sy-auto").checked = c.auto !== false; };
+  const read = () => ({ owner: $("sy-owner").value.trim(), repo: $("sy-repo").value.trim(), branch: $("sy-branch").value.trim() || "main", path: $("sy-path").value.trim() || "giapha-data.json", token: $("sy-token").value.trim(), auto: $("sy-auto").checked });
+  $("db-sync-btn").onclick = () => { fill(); msg(""); modal.classList.add("show"); };
+  $("sy-close").onclick = () => modal.classList.remove("show");
+  modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("show"); });
+  $("sy-save").onclick = () => { setSyncCfg(read()); setSyncStatus(); msg("Đã lưu cấu hình.", true); scheduleSyncPush(); };
+  $("sy-test").onclick = async () => {
+    const c = read(); setSyncCfg(c);
+    if (!c.owner || !c.repo) { msg("Hãy nhập tài khoản và kho.", false); return; }
+    try {
+      const res = await fetch(ghBase(c), { headers: ghHeaders(c), cache: "no-store" });
+      if (res.status === 404) { msg("Không thấy kho " + c.owner + "/" + c.repo + " (kho riêng tư cần mã truy cập).", false); return; }
+      if (!res.ok) { msg("Lỗi " + res.status + (res.status === 401 ? ": mã truy cập sai." : "."), false); return; }
+      const j = await res.json();
+      if (!c.token) msg("Kho truy cập được. Chưa có mã nên chỉ nhận (đọc) dữ liệu.", true);
+      else if (j.permissions && j.permissions.push === false) msg("Kết nối được nhưng mã không có quyền ghi (cần Contents: Read and write).", false);
+      else msg("Kết nối tốt: " + j.full_name + ". Có thể ghi dữ liệu.", true);
+    } catch(e) { msg("Không kết nối được (có thể đang offline).", false); }
+  };
+  $("sy-now").onclick = async () => {
+    setSyncCfg(read()); msg("Đang đồng bộ…", true);
+    const r = await syncNow(true);
+    if (r.ok) msg(r.pushed ? "Đã đẩy dữ liệu lên website." : (r.pulled ? "Đã nhận dữ liệu mới từ website." : "Dữ liệu đã khớp với website."), true);
+    else if (r.offline) msg("Đang offline.", false);
+    else if (!r.busy) msg("Lỗi: " + r.error, false);
+  };
+  window.addEventListener("online", () => { setSyncStatus(); syncNow(false); });
+  window.addEventListener("offline", setSyncStatus);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncNow(false); });
+  setInterval(() => { if (document.visibilityState === "visible") syncNow(false); }, 5 * 60 * 1000);
+  setTimeout(() => syncNow(false), 2500);
+  setSyncStatus();
+}
+
 /* =========================================================================
    PWA / TWA: Service Worker (offline) + tự cập nhật theo website + nút "Cập nhật"
    ========================================================================= */
@@ -3537,6 +3831,7 @@ function initTreeZoom() {
    ========================================================================= */
 (async function init() {
   await loadBothStoresAsync();
+  initMemberSigs();
   await loadConfig();
   refreshSelects();
   renderTable();
@@ -3551,6 +3846,7 @@ function initTreeZoom() {
   initTreeZoom();
   initPersistence();
   initPWA();
+  initSync();
   window.addEventListener("resize", updateBannerScale);
   window.addEventListener("beforeprint", updateBannerScale);
 

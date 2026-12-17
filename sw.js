@@ -1,5 +1,5 @@
 /* Gia Phả Dòng Họ — Service Worker: chạy offline + tự cập nhật theo website */
-const VERSION = "1.1.0";   // tăng số này mỗi lần phát hành để làm mới toàn bộ bộ nhớ đệm
+const VERSION = "1.2.0";   // tăng số này mỗi lần phát hành để làm mới toàn bộ bộ nhớ đệm
 const CACHE = "giapha-" + VERSION;
 
 const CORE = [
@@ -38,7 +38,7 @@ self.addEventListener("install", (event) => {
     };
     await Promise.all(CORE.map(add));
     await Promise.all(OPTIONAL.map(add));
-    await self.skipWaiting();
+    if (!self.registration.active) await self.skipWaiting();   // lần cài đầu; bản mới chờ người dùng bấm "Cập nhật"
   })());
 });
 
@@ -132,4 +132,33 @@ self.addEventListener("message", (event) => {
   if (data.type === "SKIP_WAITING") self.skipWaiting();
   else if (data.type === "GET_VERSION" && port) port.postMessage({ version: VERSION });
   else if (data.type === "CHECK_UPDATE" && port) event.waitUntil(checkUpdate().then(r => port.postMessage(r)));
+});
+
+/* Nhắc sinh nhật / ngày giỗ khi ứng dụng đóng (chỉ chạy nếu trình duyệt cho đồng bộ nền định kỳ) */
+async function showDueReminders() {
+  const cache = await caches.open("gp-reminders");
+  const read = async (name) => { const r = await cache.match("./" + name); return r ? r.json() : []; };
+  const schedule = await read("schedule.json"), sent = new Set(await read("sent.json"));
+  const d = new Date(), today = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), now = d.getTime();
+  for (const r of schedule) {
+    if (now < r.at || now >= r.until || sent.has(r.key)) continue;
+    const n = Math.round((r.date - today) / 86400000);
+    const when = n <= 0 ? "Hôm nay" : n === 1 ? "Ngày mai" : "Còn " + n + " ngày";
+    await self.registration.showNotification(r.label + ": " + r.name, { body: when + " — " + r.dateText, tag: r.key, icon: "./icon-192.png", badge: "./icon-192.png" });
+    sent.add(r.key);
+  }
+  await cache.put("./sent.json", new Response(JSON.stringify([...sent].slice(-300))));
+}
+
+self.addEventListener("periodicsync", (event) => {
+  if (event.tag === "giapha-reminders") event.waitUntil(showDueReminders());
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const list = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    if (list.length) return list[0].focus();
+    return self.clients.openWindow("./index.html");
+  })());
 });

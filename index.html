@@ -657,6 +657,102 @@ td img.deceased { filter: grayscale(100%); }
   }
   .person-card { box-shadow: none; }
 }
+
+/* ===== PHÂN QUYỀN: chỉ chủ dòng họ (máy tính + đã xác thực) thấy công cụ sửa/quản trị ===== */
+body:not(.is-owner) .settings-widget, body:not(.is-owner) #data-bar, body:not(.is-owner) #data-warn,
+body:not(.is-owner) #form-overlay, body:not(.is-owner) #config-overlay, body:not(.is-owner) #restore-modal,
+body:not(.is-owner) #sync-modal, body:not(.is-owner) #layout-toolbar, body:not(.is-owner) .owner-only { display: none !important; }
+#owner-login { display: none; }
+body:not(.is-owner):not(.is-phone) #owner-login { display: flex; }
+
+/* ===== NÚT XEM: tìm kiếm, nhắc ngày, đăng nhập chủ ===== */
+#quick-bar {
+  position: fixed; z-index: 1500; display: flex; gap: 8px;
+  top: calc(14px + env(safe-area-inset-top, 0px)); right: calc(16px + env(safe-area-inset-right, 0px));
+}
+body.is-owner #quick-bar { right: 68px; }
+#quick-bar button {
+  width: 42px; height: 42px; border-radius: 50%; background: #7a2e0e; color: #fff; border: 2px solid #e4b65a;
+  font-size: 18px; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,.35);
+  align-items: center; justify-content: center; position: relative; padding: 0;
+}
+#quick-bar #q-search, #quick-bar #q-remind { display: flex; }
+#remind-count {
+  position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; border-radius: 9px;
+  background: #c92a1d; color: #fff; font-size: 11px; line-height: 18px; font-weight: bold; padding: 0 4px;
+}
+#remind-count:empty { display: none; }
+
+.gp-modal { position: fixed; inset: 0; z-index: 4000; background: rgba(0,0,0,.55); display: none; align-items: flex-start; justify-content: center;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 12px calc(16px + env(safe-area-inset-bottom, 0px)); }
+.gp-modal.show { display: flex; }
+.gp-box { background: #fffaf2; border: 3px solid #7a2e0e; border-radius: 10px; width: min(520px, 100%); max-height: 100%;
+  display: flex; flex-direction: column; gap: 10px; padding: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.gp-box h3 { margin: 0; color: #7a2e0e; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.gp-box input[type=search], .gp-box input[type=password] { width: 100%; font-size: 16px; padding: 10px; }
+.gp-btn { padding: 10px 14px; background: #7a2e0e; color: #fff; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; font-weight: bold; }
+.gp-list { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+.gp-item { display: block; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px dashed #d4b896; padding: 10px 2px; font-size: 15px; color: #3b1f0b; cursor: pointer; }
+.gp-item small { display: block; color: #8a6a4a; font-size: 12px; }
+.gp-note { font-size: 13px; color: #6b4a2e; line-height: 1.45; }
+
+/* ===== THÔNG BÁO TRONG APP ===== */
+#notice-box { position: fixed; z-index: 1250; right: 12px; bottom: 64px; width: min(360px, calc(100vw - 24px));
+  display: flex; flex-direction: column; gap: 6px; max-height: 40vh; overflow-y: auto; }
+.notice { display: flex; gap: 8px; align-items: flex-start; background: #fff4de; border: 2px solid #c77700; border-radius: 8px;
+  padding: 8px 10px; font-size: 13px; line-height: 1.4; color: #5c3500; box-shadow: 0 3px 10px rgba(0,0,0,.3); }
+.notice span { flex: 1; cursor: pointer; }
+.notice button { background: none; border: none; font-size: 20px; line-height: 1; color: inherit; cursor: pointer; padding: 0 4px; }
+
+.card-bell { position: absolute; top: -10px; right: -10px; z-index: 8; width: 30px; height: 30px; border-radius: 50%;
+  border: 2px solid #e4b65a; background: #fffaf2; font-size: 14px; line-height: 1; padding: 0; box-shadow: 0 2px 5px rgba(0,0,0,.4); }
+.card-bell.on { background: #2e7d32; }
+.remind-block { background: #fdf3dc; border: 1px solid #d8b48f; border-radius: 6px; padding: 6px 8px; margin-bottom: 8px; }
+.remind-block label { flex-direction: row; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+.remind-block input { width: 18px; height: 18px; }
+
+#update-btn { position: fixed; z-index: 5000; left: 50%; transform: translateX(-50%); bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+  background: #2e7d32; color: #fff; border: 2px solid #ffe99c; border-radius: 24px; padding: 11px 20px; font-size: 15px; font-weight: bold;
+  cursor: pointer; box-shadow: 0 5px 16px rgba(0,0,0,.45); white-space: nowrap; }
+#update-btn[hidden] { display: none; }
+#app-toast { bottom: calc(130px + env(safe-area-inset-bottom, 0px)); }
+
+/* ===== ĐIỆN THOẠI ===== */
+body.is-phone { overflow: hidden; overscroll-behavior: none; touch-action: manipulation; }
+body.is-phone #tree-container {
+  height: 100vh; height: 100dvh; min-height: 0; touch-action: none; overscroll-behavior: none; cursor: default;
+  padding: calc(64px + env(safe-area-inset-top, 0px)) calc(8px + env(safe-area-inset-right, 0px))
+           calc(76px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px));
+}
+body.is-phone #tree-container .person-card { -webkit-tap-highlight-color: transparent; }
+body.is-phone #tree-container .person-card:hover { transform: none; }
+body.is-phone #tree-container .clan-frame:not(.frame-bi):not(.no-frame) { padding: 12px 10px 18px; }
+body.is-phone #tree-container .clan-frame.frame-bi { padding: 8px 8px 14px; }
+body.is-phone .clan-banner { margin-bottom: 12px; }
+body.is-phone #tree-zoom-ctrl { top: auto; left: 50%; transform: translateX(-50%); z-index: 1200;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px)); gap: 8px; padding: 5px 8px; }
+body.is-phone #tree-zoom-ctrl button { min-width: 44px; height: 40px; }
+body.is-phone #quick-bar { z-index: 1200; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); }
+body.is-phone #quick-bar button { width: 44px; height: 44px; }
+body.is-phone #update-btn { left: calc(10px + env(safe-area-inset-left, 0px)); transform: none; bottom: auto; top: calc(11px + env(safe-area-inset-top, 0px)); }
+body.is-phone #notice-box { left: 10px; right: 10px; width: auto; bottom: auto; top: calc(62px + env(safe-area-inset-top, 0px)); max-height: 30vh; }
+body.is-phone .info-win {
+  left: 0 !important; right: 0; top: auto !important; bottom: 0; width: 100% !important; max-width: 100%;
+  max-height: 72vh; max-height: 72dvh; border-width: 3px 0 0; border-radius: 16px 16px 0 0;
+}
+body.is-phone .info-win-header { cursor: default; padding: 10px 12px; }
+body.is-phone .info-win-close { width: 40px; height: 36px; flex-shrink: 0; font-size: 18px; }
+body.is-phone .info-win-body { flex-direction: column-reverse; align-items: stretch; min-height: 0; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+body.is-phone .info-win-text { flex: none; }
+body.is-phone .info-win-photo { width: auto; }
+body.is-phone .info-win-photo .frame { width: 110px; height: 136px; }
+body.is-phone .rel-block.collapsible .rel-toggle { padding: 7px 12px; }
+
+@media print {
+  #quick-bar, #notice-box, #update-btn, .gp-modal, .card-bell { display: none !important; }
+  body:not(.is-owner) > * { display: none !important; }
+}
 </style>
 </head>
 <body>
@@ -674,7 +770,43 @@ td img.deceased { filter: grayscale(100%); }
     <label class="btn-import">📂 Nhập JSON NỘI TỘC<input type="file" id="file-import" accept=".json" hidden></label>
     <label class="btn-import">📂 Nhập JSON NGOẠI TỘC<input type="file" id="file-import-ngoai" accept=".json" hidden></label>
     <button id="btn-print">🖨 In A0–A4 ngang</button>
+    <button id="menu-remind-on">🔔 Bật nhắc cho tất cả</button>
+    <button id="menu-remind-off">🔕 Tắt nhắc cho tất cả</button>
+    <button id="menu-logout">🚪 Đăng xuất chủ dòng họ</button>
   </div>
+</div>
+
+<div id="quick-bar">
+  <button type="button" id="q-search" title="Tìm thành viên">🔍</button>
+  <button type="button" id="q-remind" title="Sinh nhật và ngày giỗ">🔔<span id="remind-count"></span></button>
+  <button type="button" id="owner-login" title="Đăng nhập chủ dòng họ">🔑</button>
+</div>
+<div id="notice-box"></div>
+<button type="button" id="update-btn" hidden>🔄 Cập nhật</button>
+
+<div class="gp-modal" id="search-modal">
+  <div class="gp-box">
+    <h3>🔍 Tìm thành viên <button type="button" class="gp-btn" data-close>✕</button></h3>
+    <input type="search" id="search-input" placeholder="Nhập họ tên (có hoặc không dấu)" autocomplete="off">
+    <div class="gp-list" id="search-list"></div>
+  </div>
+</div>
+<div class="gp-modal" id="remind-modal">
+  <div class="gp-box">
+    <h3>🔔 Sinh nhật &amp; ngày giỗ <button type="button" class="gp-btn" data-close>✕</button></h3>
+    <div class="gp-note" id="remind-perm-text"></div>
+    <button type="button" class="gp-btn" id="remind-perm">Bật thông báo trên máy này</button>
+    <div class="gp-list" id="remind-list"></div>
+  </div>
+</div>
+<div class="gp-modal" id="owner-modal">
+  <form class="gp-box" id="owner-form">
+    <h3>🔑 Chủ dòng họ <button type="button" class="gp-btn" data-close>✕</button></h3>
+    <div class="gp-note">Nhập mã truy cập GitHub (token) của tài khoản sở hữu kho dữ liệu, quyền Contents: Read and write. Mã chỉ lưu trên máy tính này.</div>
+    <input type="password" id="owner-token" placeholder="github_pat_..." autocomplete="off">
+    <div class="gp-note" id="owner-msg"></div>
+    <button type="submit" class="gp-btn">Xác thực</button>
+  </form>
 </div>
 
 <div id="tree-container">
@@ -711,7 +843,6 @@ td img.deceased { filter: grayscale(100%); }
 <div id="data-bar">
   <button type="button" id="db-backup" title="Tải file sao lưu JSON (nội tộc + ngoại tộc)">💾 Sao lưu</button>
   <button type="button" id="db-restore" title="Phục hồi từ file JSON hoặc bản sao lưu tự động">♻ Phục hồi</button>
-  <button type="button" id="db-update" title="Kiểm tra bản cập nhật ứng dụng từ website">🔄 Cập nhật</button>
   <button type="button" id="db-sync-btn" title="Đồng bộ dữ liệu gia phả qua website">☁ Đồng bộ</button>
   <span id="db-ver"></span>
   <span id="db-sync"></span>
@@ -1338,7 +1469,7 @@ async function applyFrameImage(clanFrame) {
   if (!img || !img.naturalWidth) return false;
   const g = frameGeometryFor(img);
   const W = img.naturalWidth, H = img.naturalHeight;
-  const thick = Math.max(16, Math.min(260, parseInt(config.fullFrameBorder, 10) || 64));
+  const thick = Math.max(16, Math.min(IS_PHONE ? 26 : 260, parseInt(config.fullFrameBorder, 10) || 64));
   const k = thick / ((g.tl + g.tr + g.tt + g.tb) / 4);           // hệ số phóng ảnh → px màn hình
   const mL = g.l, mT = g.t, mR = W - 1 - g.r, mB = H - 1 - g.b;  // lề trong suốt quanh khung
   // cạnh giữa gồm số nguyên chu kỳ họa tiết: phần dư chuyển vào 2 góc
@@ -1492,6 +1623,7 @@ let selectedLayoutKey = "scroll";
 const layoutToolbar = document.getElementById("layout-toolbar");
 
 function enterLayoutEdit() {
+  if (!canEdit()) return;
   layoutEditMode = true;
   document.body.classList.add("layout-edit");
   layoutToolbar.classList.add("open");
@@ -1921,6 +2053,7 @@ async function loadBothStoresAsync() {
 
 /* ---------- Sao lưu / Phục hồi file ---------- */
 function downloadBackup() {
+  if (!canEdit()) return;
   const now = new Date();
   const pad = (n) => String(n).padStart(2, "0");
   const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
@@ -1946,6 +2079,7 @@ function parseBackupJson(text) {
   return { noi, ngoai };
 }
 async function restoreData(noi, ngoai, label) {
+  if (!canEdit()) return false;
   const msg = `Phục hồi từ ${label}?\n\nBản sao lưu: ${noi.length} nội tộc, ${ngoai.length} ngoại tộc.\nHiện tại: ${members.length} nội tộc, ${membersNgoai.length} ngoại tộc.\n\nDữ liệu hiện tại sẽ được tự sao lưu trước khi thay thế.`;
   if (!confirm(msg)) return false;
   await takeSnapshot("trước khi phục hồi", true);
@@ -1957,6 +2091,7 @@ async function restoreData(noi, ngoai, label) {
   return true;
 }
 async function openRestoreModal() {
+  if (!canEdit()) return;
   const list = (await getSnapList()).slice().reverse();
   const box = document.getElementById("rm-list");
   box.innerHTML = list.length ? list.map(sn => `<div class="rm-item"><span>${fmtDateTime(sn.savedAt)} — ${sn.noi} nội tộc, ${sn.ngoai} ngoại tộc <i style="color:#8a6a4a;">(${escHtml(sn.reason || "tự động")})</i></span><button type="button" data-snap="${sn.id}">Phục hồi</button></div>`).join("")
@@ -1981,6 +2116,7 @@ function updateDataBar() {
 function evaluateDataHealth() {
   const box = document.getElementById("data-warn");
   if (!box) return;
+  if (!canEdit()) { box.innerHTML = ""; return; }
   const p = persistState, total = members.length + membersNgoai.length, items = [];
   if (p.unsaved) items.push({ k: "unsaved", c: "crit", msg: "⚠ KHÔNG lưu được dữ liệu vào trình duyệt! Hãy bấm “Sao lưu” để tải file JSON ngay, kẻo mất dữ liệu.", act: "backup" });
   if (p.dropWarn) items.push({ k: "drop", c: "crit", msg: `⚠ Dữ liệu hiện có (${p.dropWarn.cur} người) ít hơn nhiều so với bản sao lưu tự động gần nhất (${p.dropWarn.prev} người, ${fmtDateTime(p.dropWarn.at)}). Nếu bị mất dữ liệu, hãy bấm “Phục hồi”.`, act: "restore" });
@@ -2060,7 +2196,7 @@ document.addEventListener("click", (e) => {
 });
 
 const formOverlay = document.getElementById("form-overlay");
-window.openForm = () => { formOverlay.classList.add("active"); settingsMenu.classList.remove("open"); refreshSelects(); };
+window.openForm = () => { if (!canEdit()) return; formOverlay.classList.add("active"); settingsMenu.classList.remove("open"); refreshSelects(); };
 window.closeForm = () => { formOverlay.classList.remove("active"); };
 
 document.getElementById("menu-add").onclick = () => {
@@ -2152,6 +2288,7 @@ function refreshConfigUI() {
   document.getElementById("cfg-dragon-scale-val").textContent = config.dragonScale + "%";
 }
 function openConfig() {
+  if (!canEdit()) return;
   settingsMenu.classList.remove("open");
   refreshConfigUI();
   showStatus("", "#2e7d32");
@@ -2499,6 +2636,7 @@ fatherSelect.addEventListener("change", () => updateMotherFromFather(""));
 
 form.onsubmit = (e) => {
   e.preventDefault();
+  if (!canEdit()) return;
   let dob = dobSolarEl.value.trim(), dod = dodSolarEl.value.trim();
   let dobLunar = dobLunarEl.value.trim(), dodLunar = dodLunarEl.value.trim();
 
@@ -2550,6 +2688,7 @@ form.onsubmit = (e) => {
   };
   readPhoto(photo => {
     const member = {
+      ...(existing || {}),
       id,
       name: document.getElementById("m-name").value.trim(),
       gender: document.getElementById("m-gender").value,
@@ -2641,6 +2780,7 @@ function renderTable() {
 }
 
 window.editMember = (id) => {
+  if (!canEdit()) return;
   const m = findMemberAnywhere(id); if (!m) return;
   ensureDates(m);
   document.getElementById("m-id").value = m.id;
@@ -2659,6 +2799,7 @@ window.editMember = (id) => {
 };
 
 window.deleteMember = (id) => {
+  if (!canEdit()) return;
   if (!confirm("Xóa thành viên này?")) return;
   members = members.filter(m => m.id !== id);
   membersNgoai = membersNgoai.filter(m => m.id !== id);
@@ -3010,7 +3151,7 @@ function renderInfoContent(win, memberId) {
   const grandchildren = getGrandChildren(m);
   const greatGrandchildren = getGreatGrandChildren(m);
 
-  let infoHtml = "";
+  let infoHtml = reminderBlockHtml(m);
   infoHtml += `<div><b>Vai vế / Cách gọi:</b> ${vaiVeText(m, gens)}</div>`;
   infoHtml += `<div><b>Giới tính:</b> ${m.gender === "M" ? "Nam" : "Nữ"}</div>`;
   infoHtml += `<div><b>Nghề nghiệp:</b> ${m.job || "—"}</div>`;
@@ -3138,6 +3279,7 @@ function renderInfoContent(win, memberId) {
     </div>
   `;
 
+  win.querySelectorAll("input[data-remind]").forEach(box => { box.onchange = () => setReminder(m.id, box.dataset.remind, box.checked); });
   win.querySelector(".info-win-close").onclick = (e) => { e.stopPropagation(); win.remove(); };
   win.querySelectorAll(".link-name").forEach(el => {
     el.onclick = (e) => { e.stopPropagation(); const targetId = el.dataset.targetId; if (targetId) showMemberInfo(targetId); };
@@ -3166,6 +3308,7 @@ window.showMemberInfo = (id) => {
     setTimeout(() => existing.classList.remove("flash"), 600);
     return;
   }
+  if (IS_PHONE) document.querySelectorAll(".info-win").forEach(w => w.remove());
   const win = document.createElement("div");
   win.className = "info-win";
   const baseX = 80 + (offsetCounter % 8) * 28;
@@ -3389,7 +3532,7 @@ function renderTree() {
   container.innerHTML = "";
   const data = buildTreeData();
   if (!data.main) {
-    container.innerHTML = "<p style='text-align:center;margin-top:40px;font-size:18px;'>Chưa có dữ liệu. Bấm nút ⚙ góc phải để thêm thành viên.</p>";
+    container.innerHTML = `<p style='text-align:center;margin-top:40px;font-size:18px;'>${canEdit() ? "Chưa có dữ liệu. Bấm nút ⚙ góc phải để thêm thành viên." : "Chưa có dữ liệu. Hãy mở khi có mạng để tải gia phả."}</p>`;
     return;
   }
   const treeRoot = document.createElement("div");
@@ -3483,6 +3626,17 @@ function createCard(m, isFounder = false) {
     <div class="card-knob"></div>
   `;
   div.onclick = () => showMemberInfo(m.id);
+  div.dataset.id = m.id;
+  const rType = canEdit() ? reminderType(m) : null;
+  if (rType) {
+    const on = m[REMIND_FIELD[rType]] === true, bell = document.createElement("button");
+    bell.type = "button";
+    bell.className = "card-bell owner-only" + (on ? " on" : "");
+    bell.textContent = on ? "🔔" : "🔕";
+    bell.title = (on ? "Tắt" : "Bật") + " nhắc " + REMIND_LABEL[rType].toLowerCase();
+    bell.onclick = (e) => { e.stopPropagation(); setReminder(m.id, rType, !on); };
+    div.appendChild(bell);
+  }
   const mi = motherInfo(m), tip = [m.name];
   if (mi.father) tip.push("Bố: " + mi.father.name);
   if (mi.real) tip.push("Mẹ ruột: " + mi.real.name);
@@ -3575,6 +3729,7 @@ async function adoptRemote(remote) {
   writeMeta({ dataVersion: d.version || 0, syncedVersion: d.version || 0, remoteSha: remote.sha || null, lastSyncAt: Date.now() });
   initMemberSigs();
   refreshAfterData();
+  runReminders();
 }
 async function mergeRemote(remote) {
   await takeSnapshot("trước khi gộp dữ liệu", true);
@@ -3606,13 +3761,15 @@ function syncDirty() {
   return m.syncedVersion == null ? (members.length + membersNgoai.length > 0) : (m.dataVersion || 0) > m.syncedVersion;
 }
 async function syncNow(manual) {
+  await ownerCheck;
   if (syncState.busy) { syncState.again = true; return { ok: false, busy: true }; }
-  const cfg = getSyncCfg();
+  const cfg = effectiveSyncCfg(), editor = canEdit();
   if (!navigator.onLine) { setSyncStatus(); return { ok: false, offline: true }; }
   syncState.busy = true; syncState.error = ""; setSyncStatus();
   let result = { ok: true };
   try {
-    for (let attempt = 0; attempt < 2; attempt++) {
+    if (!editor) result.pulled = await pullForViewer(cfg);
+    for (let attempt = 0; editor && attempt < 2; attempt++) {
       const meta = readMeta();
       const L = meta.dataVersion || 0, S = meta.syncedVersion == null ? null : meta.syncedVersion;
       const remote = await fetchRemote(cfg);
@@ -3627,7 +3784,8 @@ async function syncNow(manual) {
       }
       if (!(cfg.token && cfg.owner && cfg.repo)) break;                // chỉ nhận, không có quyền ghi
       if (!syncDirty()) break;
-      const version = readMeta().dataVersion || 0;
+      const version = Math.max(1, readMeta().dataVersion || 0);
+      writeMeta({ dataVersion: version });
       const r = await pushRemote(cfg, sha, version);
       if (r.ok) {
         writeMeta({ syncedVersion: version, remoteSha: r.json && r.json.content ? r.json.content.sha : null, lastSyncAt: Date.now() });
@@ -3652,7 +3810,7 @@ function scheduleSyncPush() {
   const cfg = getSyncCfg();
   clearTimeout(syncState.timer);
   setSyncStatus();
-  if (!cfg.auto || !cfg.token || !navigator.onLine) return;
+  if (!canEdit() || !cfg.auto || !cfg.token || !navigator.onLine) return;
   syncState.timer = setTimeout(() => syncNow(false), 3000);
 }
 function setSyncStatus() {
@@ -3675,10 +3833,10 @@ function initSync() {
   const modal = $("sync-modal"), msg = (t, ok) => { $("sy-msg").textContent = t; $("sy-msg").style.color = ok === false ? "#b3261e" : "#2e7d32"; };
   const fill = () => { const c = getSyncCfg(); $("sy-owner").value = c.owner; $("sy-repo").value = c.repo; $("sy-branch").value = c.branch; $("sy-path").value = c.path; $("sy-token").value = c.token; $("sy-auto").checked = c.auto !== false; };
   const read = () => ({ owner: $("sy-owner").value.trim(), repo: $("sy-repo").value.trim(), branch: $("sy-branch").value.trim() || "main", path: $("sy-path").value.trim() || "giapha-data.json", token: $("sy-token").value.trim(), auto: $("sy-auto").checked });
-  $("db-sync-btn").onclick = () => { fill(); msg(""); modal.classList.add("show"); };
+  $("db-sync-btn").onclick = () => { if (!canEdit()) return; fill(); msg(""); modal.classList.add("show"); };
   $("sy-close").onclick = () => modal.classList.remove("show");
   modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("show"); });
-  $("sy-save").onclick = () => { setSyncCfg(read()); setSyncStatus(); msg("Đã lưu cấu hình.", true); scheduleSyncPush(); };
+  $("sy-save").onclick = async () => { setSyncCfg(read()); await refreshOwner(); setSyncStatus(); msg("Đã lưu cấu hình.", true); scheduleSyncPush(); };
   $("sy-test").onclick = async () => {
     const c = read(); setSyncCfg(c);
     if (!c.owner || !c.repo) { msg("Hãy nhập tài khoản và kho.", false); return; }
@@ -3694,6 +3852,7 @@ function initSync() {
   };
   $("sy-now").onclick = async () => {
     setSyncCfg(read()); msg("Đang đồng bộ…", true);
+    await refreshOwner();
     const r = await syncNow(true);
     if (r.ok) msg(r.pushed ? "Đã đẩy dữ liệu lên website." : (r.pulled ? "Đã nhận dữ liệu mới từ website." : "Dữ liệu đã khớp với website."), true);
     else if (r.offline) msg("Đang offline.", false);
@@ -3731,49 +3890,51 @@ function swRequest(msg) {
     sw.postMessage(msg, [ch.port2]);
   });
 }
-let swReg = null, lastUpdateCheck = 0;
-async function checkForUpdate(manual) {
-  if (!swSupported) {
-    if (manual) appToast("Cập nhật chỉ hoạt động khi mở qua web (HTTPS) hoặc ứng dụng đã cài.", "warn", 5000);
-    return;
-  }
+let swReg = null, lastUpdateCheck = 0, reloading = false, userUpdating = false;
+function showUpdateButton() { document.getElementById("update-btn").hidden = false; }
+function reloadApp() { if (!reloading) { reloading = true; location.reload(); } }
+function askWorkerVersion(sw) {
+  return new Promise((resolve) => {
+    const ch = new MessageChannel(), timer = setTimeout(() => resolve(null), 5000);
+    ch.port1.onmessage = (e) => { clearTimeout(timer); resolve(e.data && e.data.version); };
+    sw.postMessage({ type: "GET_VERSION" }, [ch.port2]);
+  });
+}
+/* Bản mới đang chờ: trang đã đúng phiên bản thì kích hoạt ngầm, ngược lại hiện nút */
+async function handleWaiting(sw) {
+  if (!sw || !navigator.serviceWorker.controller) return;
+  if ((await askWorkerVersion(sw)) === APP_VERSION) sw.postMessage({ type: "SKIP_WAITING" });
+  else showUpdateButton();
+}
+async function checkForUpdate() {
+  if (!swSupported || !swReg) return;
   lastUpdateCheck = Date.now();
-  if (manual) appToast("Đang kiểm tra bản cập nhật…", "info", 2500);
   try {
-    if (swReg) await swReg.update();                             // kiểm tra sw.js mới
-    const r = await swRequest({ type: "CHECK_UPDATE" });          // kiểm tra index.html, ảnh… mới
-    if (!r) { if (manual) appToast("Chưa kết nối được bộ cập nhật, hãy mở lại ứng dụng khi có mạng.", "warn", 5000); return; }
-    if (r.offline) { if (manual) appToast("Đang offline — không kiểm tra được. Ứng dụng vẫn chạy bằng bản đã lưu.", "warn", 5000); return; }
-    if (r.updated && r.updated.length) {
-      if (manual || !isEditingNow()) {
-        appToast("Đã có bản mới (" + r.version + ") — đang tải lại…", "ok", 2500);
-        setTimeout(() => location.reload(), 1500);
-      } else appToast("Đã tải bản mới. Lưu xong, bấm “🔄 Cập nhật” để áp dụng.", "info", 8000);
-    } else if (manual) {
-      appToast("Bạn đang dùng bản mới nhất (" + r.version + "). Dữ liệu gia phả được giữ nguyên.", "ok", 4000);
-    }
-  } catch (e) {
-    if (manual) appToast("Không kiểm tra được bản cập nhật (có thể đang offline).", "warn", 4500);
-  }
+    await swReg.update();
+    const r = await swRequest({ type: "CHECK_UPDATE" });
+    if (r && r.updated && r.updated.length) showUpdateButton();
+  } catch (e) { /* offline */ }
 }
 function initPWA() {
-  const btn = document.getElementById("db-update");
-  if (btn) btn.onclick = () => checkForUpdate(true);
+  document.getElementById("update-btn").onclick = () => {
+    if (isEditingNow() && !confirm("Đang nhập dở thành viên. Cập nhật sẽ mất nội dung chưa lưu. Tiếp tục?")) return;
+    userUpdating = true;
+    if (swReg && swReg.waiting) { swReg.waiting.postMessage({ type: "SKIP_WAITING" }); setTimeout(reloadApp, 3000); }
+    else reloadApp();
+  };
   if (!swSupported) return;
-  const hadController = !!navigator.serviceWorker.controller;
-  let reloading = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (!hadController || reloading) return;                     // lần cài đầu: không cần tải lại
-    if (isEditingNow()) { appToast("Đã có bản mới. Lưu xong, bấm “🔄 Cập nhật” để áp dụng.", "info", 8000); return; }
-    reloading = true; location.reload();
-  });
-  navigator.serviceWorker.register("./sw.js").then((reg) => {
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (userUpdating) reloadApp(); });
+  navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => {
     swReg = reg;
-    setTimeout(() => checkForUpdate(false), 4000);
+    const watch = (sw) => { if (sw) sw.addEventListener("statechange", () => { if (sw.state === "installed") handleWaiting(sw); }); };
+    reg.addEventListener("updatefound", () => watch(reg.installing));
+    watch(reg.installing);
+    handleWaiting(reg.waiting);
+    setTimeout(checkForUpdate, 4000);
   }).catch(() => {});
-  setInterval(() => checkForUpdate(false), 30 * 60 * 1000);
+  setInterval(checkForUpdate, 30 * 60 * 1000);
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && Date.now() - lastUpdateCheck > 10 * 60 * 1000) checkForUpdate(false);
+    if (document.visibilityState === "visible" && Date.now() - lastUpdateCheck > 60 * 1000) checkForUpdate();
   });
 }
 
@@ -3794,7 +3955,7 @@ function setTreeZoom(z) {
   const tc = document.getElementById("tree-container");
   const fx = tc.scrollWidth ? (tc.scrollLeft + tc.clientWidth / 2) / tc.scrollWidth : 0.5;
   const fy = tc.scrollHeight ? (tc.scrollTop + tc.clientHeight / 2) / tc.scrollHeight : 0.5;
-  treeZoom = Math.max(0.2, Math.min(3, Math.round(z * 100) / 100));
+  treeZoom = clampZoom(Math.round(z * 100) / 100);
   applyTreeZoom();
   tc.scrollLeft = fx * tc.scrollWidth - tc.clientWidth / 2;
   tc.scrollTop = fy * tc.scrollHeight - tc.clientHeight / 2;
@@ -3803,7 +3964,7 @@ function initTreeZoom() {
   const tc = document.getElementById("tree-container");
   document.getElementById("tz-in").onclick = () => setTreeZoom(treeZoom * 1.15);
   document.getElementById("tz-out").onclick = () => setTreeZoom(treeZoom / 1.15);
-  document.getElementById("tz-reset").onclick = () => { setTreeZoom(1); tc.scrollTo(0, 0); };
+  document.getElementById("tz-reset").onclick = () => { if (IS_PHONE) fitPhoneView(); else { setTreeZoom(1); tc.scrollTo(0, 0); } };
   if (window.ResizeObserver) new ResizeObserver(() => applyTreeZoom()).observe(document.getElementById("tree-content"));
   applyTreeZoom();
 
@@ -3827,9 +3988,465 @@ function initTreeZoom() {
 }
 
 /* =========================================================================
+   PHÂN QUYỀN: điện thoại chỉ xem; chỉnh sửa = máy tính + token của chủ dòng họ
+   ========================================================================= */
+const APP_VERSION = "1.2.0";   // khớp VERSION trong sw.js
+const DEFAULT_OWNER_REPO = { owner: "darklife19912", repo: "giapha" };
+const OWNER_KEY = "giapha_owner_v1";
+const IS_PHONE = (() => {
+  const ua = navigator.userAgent || "";
+  if (navigator.userAgentData && navigator.userAgentData.mobile) return true;
+  if (/Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(ua)) return true;
+  if (document.referrer.startsWith("android-app://")) return true;
+  if (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) return true;          // iPad "bản máy tính"
+  const mm = (q) => !!(window.matchMedia && window.matchMedia(q).matches);
+  return mm("(pointer: coarse)") && !mm("(any-pointer: fine)");                    // điện thoại bật "xem trang cho máy tính"
+})();
+let ownerVerified = false;
+let ownerCheck = Promise.resolve();   // đồng bộ phải chờ xác thực xong
+function canEdit() { return !IS_PHONE && ownerVerified; }
+function ownerRepo() {
+  const d = defaultSyncCfg();
+  return d.owner && d.repo ? { owner: d.owner, repo: d.repo } : DEFAULT_OWNER_REPO;
+}
+function tokenHash(t) {
+  let h = 5381;
+  for (let i = 0; i < t.length; i++) h = (((h << 5) + h) + t.charCodeAt(i)) | 0;
+  return t.length + ":" + h;
+}
+/* Cấu hình đồng bộ thực dùng: người xem chỉ đọc file công khai, không bao giờ dùng token */
+function effectiveSyncCfg() { return canEdit() ? getSyncCfg() : Object.assign(defaultSyncCfg(), { token: "" }); }
+async function verifyOwner(token) {
+  if (IS_PHONE || !token) return { ok: false, reason: "Chưa có mã truy cập." };
+  const repo = ownerRepo(), headers = ghHeaders({ token });
+  try {
+    const u = await fetch("https://api.github.com/user", { headers, cache: "no-store" });
+    if (u.status === 401) return { ok: false, reason: "Mã truy cập không hợp lệ hoặc đã hết hạn." };
+    if (!u.ok) return { ok: false, unknown: true, reason: "GitHub trả về lỗi " + u.status + ", thử lại sau." };
+    const user = await u.json();
+    if (String(user.login).toLowerCase() !== repo.owner.toLowerCase()) return { ok: false, reason: "Mã này không thuộc tài khoản chủ dòng họ." };
+    const r = await fetch(ghBase(repo), { headers, cache: "no-store" });
+    if (!r.ok) return { ok: false, unknown: r.status !== 404, reason: "Mã không truy cập được kho " + repo.owner + "/" + repo.repo + "." };
+    const info = await r.json();
+    if (info.permissions && info.permissions.push === false) return { ok: false, reason: "Mã không có quyền ghi vào kho." };
+    return { ok: true };
+  } catch (e) { return { ok: false, unknown: true, reason: "Không kết nối được GitHub (cần có mạng)." }; }
+}
+function applyRole() {
+  document.body.classList.toggle("is-phone", IS_PHONE);
+  document.body.classList.toggle("is-owner", canEdit());
+  if (!canEdit()) {
+    if (layoutEditMode) exitLayoutEdit(false);
+    formOverlay.classList.remove("active");
+    configOverlay.classList.remove("active");
+    settingsMenu.classList.remove("open");
+  }
+}
+function refreshRoleViews() {
+  applyRole();
+  renderTree();
+  refreshInfoWindows();
+  updateDataBar(); evaluateDataHealth();
+}
+/* Kiểm tra lại token đang lưu; mất mạng thì giữ kết quả xác thực lần trước */
+async function refreshOwner() {
+  const token = getSyncCfg().token;
+  const before = canEdit();
+  if (IS_PHONE || !token) ownerVerified = false;
+  else {
+    const r = await verifyOwner(token);
+    if (r.ok) { ownerVerified = true; try { localStorage.setItem(OWNER_KEY, tokenHash(token)); } catch (e) {} }
+    else if (!r.unknown) { ownerVerified = false; try { localStorage.removeItem(OWNER_KEY); } catch (e) {} }
+    else ownerVerified = localStorage.getItem(OWNER_KEY) === tokenHash(token);
+  }
+  if (before !== canEdit()) refreshRoleViews();
+}
+function initRole() {
+  const token = getSyncCfg().token;
+  ownerVerified = !IS_PHONE && !!token && localStorage.getItem(OWNER_KEY) === tokenHash(token);
+  applyRole();
+  if (IS_PHONE) {
+    const vp = document.querySelector('meta[name="viewport"]');
+    if (vp) vp.setAttribute("content", "width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover");
+  }
+}
+function initOwnerUI() {
+  const modal = document.getElementById("owner-modal"), msg = document.getElementById("owner-msg"), input = document.getElementById("owner-token");
+  document.getElementById("owner-login").onclick = () => { msg.textContent = ""; input.value = ""; modal.classList.add("show"); input.focus(); };
+  document.getElementById("owner-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const token = input.value.trim();
+    msg.textContent = "Đang xác thực…";
+    const r = await verifyOwner(token);
+    if (!r.ok) { msg.textContent = "⚠ " + r.reason; return; }
+    const cfg = getSyncCfg();
+    Object.assign(cfg, ownerRepo(), { token });
+    setSyncCfg(cfg);
+    try { localStorage.setItem(OWNER_KEY, tokenHash(token)); } catch (err) {}
+    ownerVerified = true; input.value = "";
+    modal.classList.remove("show");
+    refreshRoleViews();
+    appToast("Đã xác thực chủ dòng họ.", "ok", 3500);
+    syncNow(false);
+  };
+  document.getElementById("menu-logout").onclick = () => {
+    if (!confirm("Đăng xuất chủ dòng họ trên máy này? Mã truy cập sẽ bị xóa khỏi máy.")) return;
+    const cfg = getSyncCfg(); cfg.token = ""; setSyncCfg(cfg);
+    try { localStorage.removeItem(OWNER_KEY); } catch (e) {}
+    ownerVerified = false;
+    refreshRoleViews();
+  };
+  document.querySelectorAll(".gp-modal").forEach(m => m.addEventListener("click", (e) => {
+    if (e.target === m || e.target.closest("[data-close]")) m.classList.remove("show");
+  }));
+  window.addEventListener("online", () => { ownerCheck = refreshOwner(); });
+  ownerCheck = refreshOwner();
+}
+/* Người xem: dữ liệu trên máy luôn theo file của dòng họ trên website, không đẩy ngược */
+let keepLocalData = false;
+async function pullForViewer(cfg) {
+  const remote = await fetchRemote(cfg);
+  const d = remote && remote.data;
+  if (!d || !((d.noi || []).length + (d.ngoai || []).length)) return false;
+  const wasEmpty = !(members.length + membersNgoai.length);
+  const meta = readMeta(), stamp = (d.version || 0) + "|" + (d.updatedAt || "");
+  if (meta.viewStamp === stamp || keepLocalData) return false;
+  const hasLocal = members.length + membersNgoai.length > 0;
+  const edited = (meta.dataVersion || 0) > (meta.syncedVersion || 0);
+  if (hasLocal && edited && !confirm("Máy này có dữ liệu đã sửa nhưng chưa đồng bộ.\nThay bằng dữ liệu của dòng họ trên website? (bản hiện tại được tự sao lưu)")) {
+    keepLocalData = true; return false;
+  }
+  await adoptRemote(remote);
+  writeMeta({ viewStamp: stamp });
+  if (IS_PHONE && wasEmpty) requestAnimationFrame(fitPhoneView);
+  return true;
+}
+
+/* =========================================================================
+   NHẮC SINH NHẬT (dương lịch) & NGÀY GIỖ (âm lịch)
+   Sinh nhật: 21:00 trước 1 ngày. Giỗ: 21:00 trước 7 ngày và trước 1 ngày.
+   ========================================================================= */
+const REMIND_OFFSETS = { birthday: [1], gio: [7, 1] };
+const REMIND_LABEL = { birthday: "Sinh nhật", gio: "Ngày giỗ" };
+const REMIND_FIELD = { birthday: "notifyBirthday", gio: "notifyGio" };   // thiếu trường = tắt
+const REMIND_CACHE = "gp-reminders";
+const pad2 = (n) => String(n).padStart(2, "0");
+const WEEKDAYS = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+function isDeceased(m) { return !!(m.dodSolar || m.dodLunar); }
+function birthDM(m) {
+  const s = parseSolar(String(m.dobSolar || ""));
+  return s && !s.yearOnly ? { day: s.day, month: s.month } : null;
+}
+function deathLunarDM(m) {
+  const t = String(m.dodLunar || "").trim();
+  const x = t.match(/^(\d{1,2})\s*\/\s*(\d{1,2})(?!\d)/);
+  if (x) {
+    const day = +x[1], month = +x[2];
+    if (day >= 1 && day <= 30 && month >= 1 && month <= 12) {
+      const p = parseLunar(t);
+      return { day, month, year: p && !p.yearOnly ? p.year : null };
+    }
+    return null;
+  }
+  const s = parseSolar(String(m.dodSolar || ""));
+  if (!s || s.yearOnly) return null;
+  const l = convertSolarToLunar(s.day, s.month, s.year);
+  return { day: l.lunarDay, month: l.lunarMonth, year: l.lunarYear };
+}
+/* Ngày dương của ngày giỗ trong năm âm lịch ly; ngày 30 rơi vào tháng thiếu thì giỗ ngày 29 */
+function gioSolarDate(day, month, lunarYear) {
+  let s = convertLunarToSolar(day, month, lunarYear, 0);
+  if (!s.day) return null;
+  const back = convertSolarToLunar(s.day, s.month, s.year);
+  if (back.lunarMonth !== month || back.lunarLeap) s = jdToDate(jdFromDate(s.day, s.month, s.year) - 1);
+  return new Date(s.year, s.month - 1, s.day);
+}
+function reminderType(m) {
+  if (isDeceased(m)) return deathLunarDM(m) ? "gio" : null;
+  return birthDM(m) ? "birthday" : null;
+}
+function nextEventDate(m, type, now) {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()), y = now.getFullYear();
+  if (type === "birthday") {
+    const b = birthDM(m);
+    for (const yy of [y, y + 1]) {
+      let d = new Date(yy, b.month - 1, b.day);
+      if (d.getMonth() !== b.month - 1) d = new Date(yy, b.month, 0);             // 29/02 → 28/02
+      if (d >= today) return d;
+    }
+    return null;
+  }
+  const g = deathLunarDM(m);
+  for (const ly of [y - 1, y, y + 1]) {
+    if (g.year && ly <= g.year) continue;                                           // chưa đến giỗ đầu
+    const d = gioSolarDate(g.day, g.month, ly);
+    if (d && d >= today) return d;
+  }
+  return null;
+}
+function upcomingEvents(now = new Date()) {
+  const out = [];
+  getAllMembers().forEach(m => {
+    const type = reminderType(m);
+    if (!type) return;
+    const date = nextEventDate(m, type, now);
+    if (!date) return;
+    const g = type === "gio" ? deathLunarDM(m) : null;
+    out.push({
+      id: m.id, name: m.name, type, date, enabled: m[REMIND_FIELD[type]] === true,
+      dateText: `${WEEKDAYS[date.getDay()]} ${formatSolar(date.getDate(), date.getMonth() + 1, date.getFullYear())} (dương lịch)` + (g ? ` — ${pad2(g.day)}/${pad2(g.month)} âm lịch` : "")
+    });
+  });
+  return out.sort((a, b) => a.date - b.date);
+}
+/* Lịch nhắc của các thành viên đang bật: mỗi mục có giờ bắt đầu (at) và giờ hết hạn (until) */
+function reminderSchedule(now = new Date()) {
+  const list = [];
+  upcomingEvents(now).filter(e => e.enabled).forEach(e => {
+    const offs = REMIND_OFFSETS[e.type];
+    const atOf = (off) => new Date(e.date.getFullYear(), e.date.getMonth(), e.date.getDate() - off, 21, 0).getTime();
+    offs.forEach((off, i) => list.push({
+      key: `${e.id}|${e.type}|${e.date.getFullYear()}-${pad2(e.date.getMonth() + 1)}-${pad2(e.date.getDate())}|${off}`,
+      id: e.id, name: e.name, label: REMIND_LABEL[e.type], dateText: e.dateText, date: e.date.getTime(),
+      at: atOf(off),
+      until: i + 1 < offs.length ? atOf(offs[i + 1]) : new Date(e.date.getFullYear(), e.date.getMonth(), e.date.getDate() + 1).getTime()
+    }));
+  });
+  return list;
+}
+function dueReminders(now = new Date()) { const t = now.getTime(); return reminderSchedule(now).filter(r => t >= r.at && t < r.until); }
+function daysText(dateMs, now = new Date()) {
+  const n = Math.round((dateMs - new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) / 86400000);
+  return n <= 0 ? "Hôm nay" : n === 1 ? "Ngày mai" : "Còn " + n + " ngày";
+}
+function readList(key) { try { const v = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+function writeList(key, v) { try { localStorage.setItem(key, JSON.stringify(v.slice(-300))); } catch (e) {} }
+async function cacheJson(name, value) {
+  if (!window.caches) return null;
+  try {
+    const c = await caches.open(REMIND_CACHE);
+    if (value !== undefined) { await c.put("./" + name, new Response(JSON.stringify(value))); return value; }
+    const r = await c.match("./" + name);
+    return r ? await r.json() : null;
+  } catch (e) { return null; }
+}
+function renderNotices() {
+  const box = document.getElementById("notice-box"), hidden = new Set(readList("giapha_notice_hidden_v1"));
+  const due = dueReminders();
+  document.getElementById("remind-count").textContent = due.length || "";
+  box.innerHTML = due.filter(r => !hidden.has(r.key)).map(r =>
+    `<div class="notice" data-key="${escHtml(r.key)}" data-id="${escHtml(r.id)}"><span><b>🔔 ${r.label}: ${escHtml(r.name)}</b><br>${daysText(r.date)} — ${escHtml(r.dateText)}</span><button type="button" title="Ẩn">×</button></div>`).join("");
+}
+let reminderBusy = false;
+async function runReminders() {
+  renderNotices();
+  if (reminderBusy) return;
+  reminderBusy = true;
+  try {
+    await cacheJson("schedule.json", reminderSchedule());
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    const sent = new Set(readList("giapha_notif_sent_v1").concat((await cacheJson("sent.json")) || []));
+    const reg = swSupported ? await navigator.serviceWorker.ready : null;
+    for (const r of dueReminders()) {
+      if (sent.has(r.key)) continue;
+      const title = `${r.label}: ${r.name}`, options = { body: `${daysText(r.date)} — ${r.dateText}`, tag: r.key, icon: "icon-192.png", badge: "icon-192.png" };
+      try {
+        if (reg) await reg.showNotification(title, options); else new Notification(title, options);
+        sent.add(r.key);
+      } catch (e) { /* máy không hỗ trợ: vẫn có thông báo trong app */ }
+    }
+    writeList("giapha_notif_sent_v1", [...sent]);
+    await cacheJson("sent.json", [...sent].slice(-300));
+  } finally { reminderBusy = false; }
+}
+async function registerBackgroundReminders() {
+  try {
+    if (!swSupported || !("Notification" in window) || Notification.permission !== "granted") return;
+    const reg = await navigator.serviceWorker.ready;
+    if (reg.periodicSync) await reg.periodicSync.register("giapha-reminders", { minInterval: 6 * 60 * 60 * 1000 });
+  } catch (e) { /* trình duyệt không cho chạy nền */ }
+}
+function openRemindModal() {
+  const perm = "Notification" in window ? Notification.permission : "unsupported";
+  document.getElementById("remind-perm").style.display = perm === "default" ? "" : "none";
+  document.getElementById("remind-perm-text").textContent =
+    perm === "granted" ? "Đã bật thông báo. Hãy mở ứng dụng thường xuyên: điện thoại không bảo đảm báo đúng 21:00 khi ứng dụng đang đóng." :
+    perm === "denied" ? "Thông báo của máy đang bị chặn. Mở cài đặt trang web để cho phép; nhắc trong ứng dụng vẫn hoạt động." :
+    perm === "unsupported" ? "Máy không hỗ trợ thông báo hệ thống; nhắc trong ứng dụng vẫn hoạt động." :
+    "Cho phép để nhận thông báo hệ thống; nhắc trong ứng dụng luôn hoạt động.";
+  const limit = Date.now() + 60 * 86400000;
+  const list = upcomingEvents().filter(e => e.date.getTime() <= limit);
+  document.getElementById("remind-list").innerHTML = list.length ? list.map(e =>
+    `<button type="button" class="gp-item" data-id="${escHtml(e.id)}">${e.enabled ? "🔔" : "🔕"} ${REMIND_LABEL[e.type]}: <b>${escHtml(e.name)}</b><small>${daysText(e.date.getTime())} — ${escHtml(e.dateText)}${e.enabled ? "" : " — không nhắc"}</small></button>`).join("")
+    : `<div class="gp-note">Không có sinh nhật hay ngày giỗ nào trong 60 ngày tới.</div>`;
+  document.getElementById("remind-modal").classList.add("show");
+}
+function setReminder(id, type, on) {
+  const m = findMemberAnywhere(id);
+  if (!canEdit() || !m) return;
+  m[REMIND_FIELD[type]] = !!on;
+  saveBoth();
+  refreshInfoWindows();
+  runReminders();
+}
+function setAllReminders(on) {
+  if (!canEdit()) return;
+  if (!confirm((on ? "BẬT" : "TẮT") + " nhắc sinh nhật và ngày giỗ cho tất cả thành viên?")) return;
+  getAllMembers().forEach(m => { m.notifyBirthday = on; m.notifyGio = on; });
+  settingsMenu.classList.remove("open");
+  saveBoth();
+  refreshInfoWindows();
+  runReminders();
+}
+function reminderBlockHtml(m) {
+  const type = reminderType(m);
+  if (!type) return canEdit() ? `<div class="remind-block">🔕 Cần ${isDeceased(m) ? "ngày, tháng mất" : "ngày, tháng sinh"} đầy đủ để bật nhắc.</div>` : "";
+  const on = m[REMIND_FIELD[type]] === true, date = nextEventDate(m, type, new Date());
+  const g = type === "gio" ? deathLunarDM(m) : null;
+  const next = date ? `<div>${type === "gio" ? "Giỗ" : "Sinh nhật"} tới: <b>${formatSolar(date.getDate(), date.getMonth() + 1, date.getFullYear())}</b>${g ? ` (${pad2(g.day)}/${pad2(g.month)} âm lịch)` : ""}</div>` : "";
+  const when = type === "gio" ? "trước 7 ngày và 1 ngày" : "trước 1 ngày";
+  return `<div class="remind-block">${next}${canEdit()
+    ? `<label><input type="checkbox" data-remind="${type}"${on ? " checked" : ""}> Nhận thông báo ${REMIND_LABEL[type].toLowerCase()} (21:00, ${when})</label>`
+    : `<div>${on ? "🔔 Đang nhắc" : "🔕 Không nhắc"} ${REMIND_LABEL[type].toLowerCase()}</div>`}</div>`;
+}
+function refreshInfoWindows() {
+  document.querySelectorAll(".info-win").forEach(w => renderInfoContent(w, w.dataset.memberId));
+}
+function initReminders() {
+  document.getElementById("q-remind").onclick = openRemindModal;
+  document.getElementById("menu-remind-on").onclick = () => setAllReminders(true);
+  document.getElementById("menu-remind-off").onclick = () => setAllReminders(false);
+  document.getElementById("remind-perm").onclick = async () => {
+    try { await Notification.requestPermission(); } catch (e) {}
+    openRemindModal(); runReminders(); registerBackgroundReminders();
+  };
+  document.getElementById("remind-list").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-id]"); if (!b) return;
+    document.getElementById("remind-modal").classList.remove("show");
+    showMemberInfo(b.dataset.id);
+  });
+  document.getElementById("notice-box").addEventListener("click", (e) => {
+    const n = e.target.closest(".notice"); if (!n) return;
+    if (e.target.closest("button")) { writeList("giapha_notice_hidden_v1", readList("giapha_notice_hidden_v1").concat(n.dataset.key)); renderNotices(); }
+    else showMemberInfo(n.dataset.id);
+  });
+  setInterval(runReminders, 30 * 1000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") runReminders(); });
+  runReminders();
+  registerBackgroundReminders();
+}
+
+/* =========================================================================
+   TÌM KIẾM THÀNH VIÊN
+   ========================================================================= */
+function plainText(s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().trim(); }
+function focusCard(id) {
+  const card = [...document.querySelectorAll("#tree-content .person-card")].find(c => c.dataset.id === id);
+  if (!card) return false;
+  const tc = document.getElementById("tree-container"), r = card.getBoundingClientRect(), box = tc.getBoundingClientRect();
+  tc.scrollLeft += r.left + r.width / 2 - (box.left + box.width / 2);
+  tc.scrollTop += r.top - box.top - (IS_PHONE ? 70 : 100);
+  return true;
+}
+function initSearch() {
+  const modal = document.getElementById("search-modal"), input = document.getElementById("search-input"), list = document.getElementById("search-list");
+  const run = () => {
+    const q = plainText(input.value), gens = computeGens();
+    const found = sortByBirth(getAllMembers().filter(m => !q || plainText(m.name).includes(q)));
+    list.innerHTML = found.length ? found.map(m => {
+      const g = gens.get(m.id), born = m.dobSolar || m.dobLunar;
+      const sub = [g >= 1 ? "Đời " + g : "", born ? "SN: " + born : "", m.branch === "ngoai" ? "Ngoại tộc" : "Nội tộc"].filter(Boolean).join(" · ");
+      return `<button type="button" class="gp-item" data-id="${escHtml(m.id)}">${escHtml(m.name)}<small>${escHtml(sub)}</small></button>`;
+    }).join("") : `<div class="gp-note">Không tìm thấy.</div>`;
+  };
+  input.addEventListener("input", run);
+  document.getElementById("q-search").onclick = () => { input.value = ""; run(); modal.classList.add("show"); input.focus(); };
+  list.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-id]"); if (!b) return;
+    modal.classList.remove("show"); input.blur();
+    focusCard(b.dataset.id);
+    showMemberInfo(b.dataset.id);
+  });
+}
+
+/* =========================================================================
+   CẢM ỨNG: kéo 1 ngón, chụm 2 ngón trên vùng cây (không zoom cả trang)
+   ========================================================================= */
+const ZOOM_MIN = 0.2, ZOOM_MAX = 3;
+const clampZoom = (z) => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
+/* Đặt mức zoom sao cho điểm (cx, cy) của cây nằm đúng tại vị trí (px, py) trên màn hình */
+function zoomAt(z, px, py, cx, cy) {
+  const tc = document.getElementById("tree-container"), content = document.getElementById("tree-content");
+  treeZoom = clampZoom(z);
+  applyTreeZoom();
+  const r = content.getBoundingClientRect();
+  tc.scrollLeft += r.left + cx * treeZoom - px;
+  tc.scrollTop += r.top + cy * treeZoom - py;
+}
+function fitPhoneView() {
+  const tc = document.getElementById("tree-container"), content = document.getElementById("tree-content");
+  if (!content.offsetWidth) return;
+  treeZoom = Math.max(0.5, Math.min(1, (tc.clientWidth - 24) / content.offsetWidth));
+  applyTreeZoom();
+  updateBannerScale();
+  tc.scrollTop = 0;
+  const card = content.querySelector(".person-card");
+  if (!card) return;
+  const couple = card.parentElement.getBoundingClientRect(), box = tc.getBoundingClientRect();
+  const target = couple.width <= box.width ? couple : card.getBoundingClientRect();   // thủy tổ ở giữa
+  tc.scrollLeft += target.left + target.width / 2 - (box.left + box.width / 2);
+}
+function initTouchZoom() {
+  const tc = document.getElementById("tree-container"), content = document.getElementById("tree-content");
+  let pan = null, pinch = null, glide = 0;
+  const startPan = (t, moved) => { pan = { x: t.clientX, y: t.clientY, sx: t.clientX, sy: t.clientY, time: performance.now(), vx: 0, vy: 0, moved }; };
+  const dist = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1;
+  tc.addEventListener("touchstart", (e) => {
+    cancelAnimationFrame(glide);
+    if (e.touches.length === 1) { pinch = null; startPan(e.touches[0], false); return; }
+    const [a, b] = e.touches, r = content.getBoundingClientRect();
+    pan = null;
+    pinch = { d: dist(a, b), zoom: treeZoom, cx: ((a.clientX + b.clientX) / 2 - r.left) / treeZoom, cy: ((a.clientY + b.clientY) / 2 - r.top) / treeZoom };
+  }, { passive: true });
+  tc.addEventListener("touchmove", (e) => {
+    if (pinch && e.touches.length >= 2) {
+      e.preventDefault();
+      const [a, b] = e.touches;
+      zoomAt(pinch.zoom * dist(a, b) / pinch.d, (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2, pinch.cx, pinch.cy);
+      return;
+    }
+    if (!pan) return;
+    const t = e.touches[0], now = performance.now();
+    if (!pan.moved && Math.hypot(t.clientX - pan.sx, t.clientY - pan.sy) < 8) return;   // chạm nhẹ = mở thông tin
+    e.preventDefault();
+    const dx = t.clientX - pan.x, dy = t.clientY - pan.y, dt = Math.max(1, now - pan.time);
+    tc.scrollLeft -= dx; tc.scrollTop -= dy;
+    Object.assign(pan, { x: t.clientX, y: t.clientY, time: now, vx: dx / dt, vy: dy / dt, moved: true });
+  }, { passive: false });
+  const end = (e) => {
+    if (e.touches.length === 1) { pinch = null; startPan(e.touches[0], true); return; }
+    if (e.touches.length) return;
+    pinch = null;
+    if (pan && pan.moved && performance.now() - pan.time < 80) {                        // trượt theo đà
+      let vx = pan.vx * 16, vy = pan.vy * 16;
+      const step = () => {
+        tc.scrollLeft -= vx; tc.scrollTop -= vy; vx *= 0.93; vy *= 0.93;
+        if (Math.abs(vx) + Math.abs(vy) > 0.8) glide = requestAnimationFrame(step);
+      };
+      glide = requestAnimationFrame(step);
+    }
+    pan = null;
+  };
+  tc.addEventListener("touchend", end);
+  tc.addEventListener("touchcancel", end);
+  document.addEventListener("gesturestart", (e) => e.preventDefault());                 // iOS: chặn zoom cả trang
+}
+
+/* =========================================================================
    KHỞI TẠO
    ========================================================================= */
 (async function init() {
+  initRole();
   await loadBothStoresAsync();
   initMemberSigs();
   await loadConfig();
@@ -3844,6 +4461,10 @@ function initTreeZoom() {
     roBanner.observe(document.getElementById("tree-container"));
   }
   initTreeZoom();
+  if (IS_PHONE) { initTouchZoom(); requestAnimationFrame(fitPhoneView); }
+  initSearch();
+  initOwnerUI();
+  initReminders();
   initPersistence();
   initPWA();
   initSync();

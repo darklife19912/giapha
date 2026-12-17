@@ -3248,20 +3248,16 @@ function renderInfoContent(win, memberId) {
     infoHtml += `</ul></div>`;
   }
 
+  /* Bác/Chú/Cô/Cậu/Dì và anh chị em họ là hai danh sách riêng; con của anh chị em họ chỉ nằm trong "Danh sách cháu" */
   const cousins = getRelativesByFatherGen(m, gens);
-  const cousinTotal = cousins[1].length + cousins[2].length + cousins[3].length;
-  if (cousinTotal > 0) {
-    infoHtml += relOpen("ho", "Anh chị em họ", cousinTotal);
-    const groupLabel = { 1: "Họ đời 1 (cùng đời với Bố — anh chị em ruột của Bố)", 2: "Họ đời 2 (con của họ đời 1)", 3: "Họ đời 3 (con của họ đời 2)" };
-    [1, 2, 3].forEach(deg => {
-      if (!cousins[deg].length) return;
-      infoHtml += `<li style="list-style:none;margin-left:-18px;"><b>${groupLabel[deg]}:</b></li>`;
-      sortByBirth(cousins[deg]).forEach(c => {
-        infoHtml += `<li>${relativeRoleText(m, c, deg)} <span class="link-name" data-target-id="${c.id}">${c.name}</span></li>`;
-      });
+  [[1, "bac", "Danh sách bác, chú, cô, cậu, dì"], [2, "ho", "Anh chị em họ"]].forEach(([deg, key, title]) => {
+    if (!cousins[deg].length) return;
+    infoHtml += relOpen(key, title, cousins[deg].length);
+    sortByBirth(cousins[deg]).forEach(c => {
+      infoHtml += `<li>${relativeRoleText(m, c, deg)} <span class="link-name" data-target-id="${c.id}">${c.name}</span></li>`;
     });
     infoHtml += `</ul></div>`;
-  }
+  });
 
   /* Hậu duệ theo từng đời: con, cháu, chắt, chút, chít, chít chít… (có thu gọn / mở rộng từng mục) */
   const levels = [];
@@ -4054,7 +4050,7 @@ function initTreeZoom() {
 /* =========================================================================
    PHÂN QUYỀN: điện thoại chỉ xem; chỉnh sửa = máy tính + token của chủ dòng họ
    ========================================================================= */
-const APP_VERSION = "1.3.0";   // khớp VERSION trong sw.js
+const APP_VERSION = "1.3.1";   // khớp VERSION trong sw.js
 const DEFAULT_OWNER_REPO = { owner: "darklife19912", repo: "giapha" };
 const OWNER_KEY = "giapha_owner_v1";
 const IS_PHONE = (() => {

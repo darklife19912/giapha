@@ -3348,26 +3348,41 @@ function renderInfoContent(win, memberId) {
       infoHtml += `<div><b>Ngày mất (Âm):</b> ${m.dodLunar}</div>`;
   }
 
-  const siblings = sortByTreePos(getSiblings(m));
-  if (siblings.length > 0) {
-    infoHtml += relOpen("anhem", "Anh chị em ruột", siblings.length);
-    siblings.forEach(sb => {
-      const role = kinTerm(m, sb, gens) || "Anh/Chị/Em ruột";
-      infoHtml += `<li>${role} <span class="link-name" data-target-id="${sb.id}">${sb.name}</span></li>`;
-    });
-    infoHtml += `</ul></div>`;
+  /* Danh sách vai vế xếp từ CAO xuống THẤP: cao tổ, kỵ, cụ, ông bà, bác/chú/cô/cậu/dì, anh chị em ruột, anh chị em họ,
+     rồi con, cháu, chắt, chút, chít. Bác/chú/cô/cậu/dì và anh chị em họ tính theo ĐỜI (cùng huyết thống trong dòng họ). */
+  const gm = gens.get(m.id);
+  const parentSibIds = new Set();
+  [fatherObj, motherObj].filter(Boolean).forEach(p => getSiblings(p).forEach(u => parentSibIds.add(u.id)));
+  const sibList = getSiblings(m);
+  let uncleList, cousinList;
+  if (gm != null) {
+    const sibIds = new Set(sibList.map(x => x.id));
+    const isCol = (x) => { if (x.id === m.id) return false; const r = bloodRel(m, x, gens); return !!(r && r.kind === "col"); };
+    const all = getAllMembers();
+    uncleList = all.filter(x => gens.get(x.id) === gm - 1 && isCol(x));
+    cousinList = all.filter(x => gens.get(x.id) === gm && !sibIds.has(x.id) && isCol(x));
+  } else {
+    const old = getRelativesByFatherGen(m, gens);
+    uncleList = old[1]; cousinList = old[2];
   }
-
-  /* Bác/Chú/Cô/Cậu/Dì và anh chị em họ là hai danh sách riêng; con của anh chị em họ chỉ nằm trong "Danh sách cháu" */
-  const cousins = getRelativesByFatherGen(m, gens);
-  [[1, "bac", "Danh sách bác, chú, cô, cậu, dì"], [2, "ho", "Anh chị em họ"]].forEach(([deg, key, title]) => {
-    if (!cousins[deg].length) return;
-    infoHtml += relOpen(key, title, cousins[deg].length);
-    sortByTreePos(cousins[deg]).forEach(c => {
-      infoHtml += `<li>${relativeRoleText(m, c, deg)} <span class="link-name" data-target-id="${c.id}">${c.name}</span></li>`;
-    });
-    infoHtml += `</ul></div>`;
+  const secHtml = (key, title, items, roleFn) => {
+    if (!items.length) return "";
+    let h = relOpen(key, title, items.length);
+    sortByTreePos(items).forEach(x => { h += `<li>${roleFn(x)} <span class="link-name" data-target-id="${x.id}">${x.name}</span></li>`; });
+    return h + `</ul></div>`;
+  };
+  const ancGroups = new Map();
+  ancestorMap(m).forEach(e => { if (e.d >= 2) { const k = Math.min(e.d, 5); if (!ancGroups.has(k)) ancGroups.set(k, []); ancGroups.get(k).push(e.m); } });
+  [[5, "caoto", "Danh sách cao tổ (tiên tổ)"], [4, "ky", "Danh sách kỵ"], [3, "cu", "Danh sách cụ"], [2, "ong", "Danh sách ông bà"]].forEach(([k, key, title]) => {
+    infoHtml += secHtml(key, title, ancGroups.get(k) || [], x => kinTerm(m, x, gens) || title.replace("Danh sách ", ""));
   });
+  infoHtml += secHtml("bac", "Danh sách bác, chú, cô, cậu, dì", uncleList, x => parentSibIds.has(x.id)
+    ? relativeRoleText(m, x, 1)
+    : ((kinTerm(m, x, gens) || "Bác/Chú/Cô/Cậu/Dì").replace(/\s*\(.*\)\s*$/, "") + " họ"));
+  infoHtml += secHtml("anhem", "Anh chị em ruột", sibList, x => kinTerm(m, x, gens) || "Anh/Chị/Em ruột");
+  infoHtml += secHtml("ho", "Anh chị em họ", cousinList, x => ([x.father, x.mother].some(id => id && parentSibIds.has(id))
+    ? relativeRoleText(m, x, 2)
+    : (kinTerm(m, x, gens) || "Anh/Chị/Em họ")));
 
   /* Hậu duệ theo từng đời: con, cháu, chắt, chút, chít, chít chít… (có thu gọn / mở rộng từng mục) */
   const levels = [];
@@ -3388,8 +3403,8 @@ function renderInfoContent(win, memberId) {
   {
     const seenX = new Set([m.id]);
     levels.forEach(l => (l || []).forEach(e => seenX.add(e.member.id)));
-    const sibs = getSiblings(m);
-    const cousinSame = getRelativesByFatherGen(m, gens)[2];
+    const sibs = sibList;
+    const cousinSame = cousinList;
     sibs.concat(cousinSame).forEach(x => seenX.add(x.id));
     const extra2 = [], extra3 = [];
     const add = (arr, c, via, role) => { if (!seenX.has(c.id)) { seenX.add(c.id); arr.push({ member: c, via, role }); } };
@@ -4169,7 +4184,7 @@ function initTreeZoom() {
 /* =========================================================================
    PHÂN QUYỀN: điện thoại chỉ xem; chỉnh sửa = máy tính + token của chủ dòng họ
    ========================================================================= */
-const APP_VERSION = "1.4.1";   // khớp VERSION trong sw.js
+const APP_VERSION = "1.4.2";   // khớp VERSION trong sw.js
 const DEFAULT_OWNER_REPO = { owner: "darklife19912", repo: "giapha" };
 const OWNER_KEY = "giapha_owner_v1";
 const IS_PHONE = (() => {

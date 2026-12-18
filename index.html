@@ -3085,6 +3085,20 @@ function ancestorMap(x) {
   }
   return res;
 }
+/* A "lớn" hơn B theo thứ bậc dòng họ: so hai người đứng đầu hai nhánh ngay dưới tổ chung (anh/chị/em ruột so theo năm sinh).
+   Ví dụ: con của người anh luôn là "anh/chị" của con của người em, dù sinh sau. Trả về true / false / null (không đủ dữ liệu). */
+function lineageOlder(A, B) {
+  const ancA = ancestorMap(A), ancB = ancestorMap(B);
+  let best = null;
+  ancA.forEach((ea, id) => {
+    const eb = ancB.get(id);
+    if (eb) { const tot = ea.d + eb.d; if (!best || tot < best.tot) best = { tot, ea, eb }; }
+  });
+  if (!best) return olderThan(A, B);
+  const head = (e, X) => e.path.length >= 2 ? e.path[e.path.length - 2] : X;
+  const a = head(best.ea, A), b = head(best.eb, B);
+  return a.id === b.id ? olderThan(A, B) : olderThan(a, b);
+}
 function bloodRel(A, B, gens) {
   const ancA = ancestorMap(A), ancB = ancestorMap(B);
   if (ancA.has(B.id)) { const e = ancA.get(B.id); return { kind: "anc", d: e.d, side: e.side, lineN: e.d === 3 ? !!(e.path[2] && e.path[1].father === e.path[2].id) : undefined }; }
@@ -3386,13 +3400,33 @@ function renderInfoContent(win, memberId) {
   [[5, "caoto", "Danh sách cao tổ (tiên tổ)"], [4, "ky", "Danh sách kỵ"], [3, "cu", "Danh sách cụ"], [2, "ong", "Danh sách ông bà"]].forEach(([k, key, title]) => {
     infoHtml += secHtml(key, title, ancGroups.get(k) || [], x => kinTerm(m, x, gens) || title.replace("Danh sách ", ""));
   });
-  infoHtml += secHtml("bac", "Danh sách bác, chú, cô, cậu, dì", uncleList, x => parentSibIds.has(x.id)
-    ? relativeRoleText(m, x, 1)
-    : ((kinTerm(m, x, gens) || "Bác/Chú/Cô/Cậu/Dì").replace(/\s*\(.*\)\s*$/, "") + " họ"));
+  /* Bác/Chú/Cô/Cậu/Dì: anh/chị của bố hoặc mẹ → Bác; em trai của bố → Chú; em gái của bố → Cô;
+     em trai của mẹ → Cậu; em gái của mẹ → Dì. Vợ/chồng: vợ bác → Bác gái; chồng bác (chị của bố/mẹ) → Bác trai;
+     vợ chú → Thím; chồng cô, chồng dì → Dượng; vợ cậu → Mợ. Thứ bậc so theo nhánh dòng họ, không so năm sinh trực tiếp. */
+  const uncleBase = (x) => {
+    const r = bloodRel(m, x, gens), viaMother = !!(r && r.side === "NG"), P = viaMother ? motherObj : fatherObj;
+    const o = P ? lineageOlder(x, P) : null, f = x.gender === "F";
+    const young = viaMother ? (f ? "Dì" : "Cậu") : (f ? "Cô" : "Chú");
+    return o === true ? "Bác" : (o === false ? young : "Bác/" + young);
+  };
+  const spouseTerm = (b, uMale) => b === "Bác" ? (uMale ? "Bác gái" : "Bác trai") : b === "Chú" ? "Thím" : b === "Cậu" ? "Mợ" : "Dượng";
+  const uncleRoles = new Map(), uncleAll = uncleList.slice();
+  uncleList.forEach(x => uncleRoles.set(x.id, uncleBase(x) + (parentSibIds.has(x.id) ? " ruột" : " họ")));
+  uncleList.forEach(x => {
+    const base = uncleBase(x), ho = parentSibIds.has(x.id) ? "" : " họ";
+    spousesOf(x).forEach(sp => {
+      if (sp.id === m.id || uncleRoles.has(sp.id) || sp.gender === x.gender) return;
+      uncleRoles.set(sp.id, base.split("/").map(b => spouseTerm(b, x.gender !== "F")).join("/") + ho);
+      uncleAll.push(sp);
+    });
+  });
+  infoHtml += secHtml("bac", "Danh sách bác, chú, cô, cậu, dì", uncleAll, x => uncleRoles.get(x.id) || "");
+  const cousinRole = (x) => {
+    const o = lineageOlder(x, m), male = x.gender !== "F";
+    return (o === null ? "Anh/Chị/Em" : (o ? (male ? "Anh" : "Chị") : "Em")) + " họ";
+  };
   infoHtml += secHtml("anhem", "Anh chị em ruột", sibList, x => kinTerm(m, x, gens) || "Anh/Chị/Em ruột");
-  infoHtml += secHtml("ho", "Anh chị em họ", cousinList, x => ([x.father, x.mother].some(id => id && parentSibIds.has(id))
-    ? relativeRoleText(m, x, 2)
-    : (kinTerm(m, x, gens) || "Anh/Chị/Em họ")));
+  infoHtml += secHtml("ho", "Anh chị em họ", cousinList, cousinRole);
 
   /* Hậu duệ theo từng đời: con, cháu, chắt, chút, chít, chít chít… (có thu gọn / mở rộng từng mục) */
   const levels = [];
@@ -4194,7 +4228,7 @@ function initTreeZoom() {
 /* =========================================================================
    PHÂN QUYỀN: điện thoại chỉ xem; chỉnh sửa = máy tính + token của chủ dòng họ
    ========================================================================= */
-const APP_VERSION = "1.4.4";   // khớp VERSION trong sw.js
+const APP_VERSION = "1.4.6";   // khớp VERSION trong sw.js
 const DEFAULT_OWNER_REPO = { owner: "darklife19912", repo: "giapha" };
 const OWNER_KEY = "giapha_owner_v1";
 const IS_PHONE = (() => {

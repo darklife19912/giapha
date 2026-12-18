@@ -3080,7 +3080,7 @@ function ancestorMap(x) {
 }
 function bloodRel(A, B, gens) {
   const ancA = ancestorMap(A), ancB = ancestorMap(B);
-  if (ancA.has(B.id)) { const e = ancA.get(B.id); return { kind: "anc", d: e.d, side: e.side }; }
+  if (ancA.has(B.id)) { const e = ancA.get(B.id); return { kind: "anc", d: e.d, side: e.side, lineN: e.d === 3 ? !!(e.path[2] && e.path[1].father === e.path[2].id) : undefined }; }
   if (ancB.has(A.id)) { const e = ancB.get(A.id); return { kind: "desc", d: e.d, child: e.path[e.path.length - 2] }; }
   let best = null;
   ancA.forEach((ea, id) => {
@@ -3100,7 +3100,10 @@ function termFromRel(rel, A, B) {
   if (rel.kind === "anc") {
     if (rel.d === 1) return male ? "Bố (Cha)" : "Mẹ";
     if (rel.d === 2) return (male ? "Ông" : "Bà") + sideTxt(rel.side);
-    if (rel.d === 3) return "Cụ " + (male ? "ông" : "bà") + sideTxt(rel.side);
+    if (rel.d === 3) {   // cụ: "nội/ngoại" theo ông/bà của bố (hoặc mẹ); bên mẹ thì thêm "bên ngoại"
+      if (rel.lineN === undefined) return "Cụ " + (male ? "ông" : "bà") + sideTxt(rel.side);
+      return "Cụ " + (male ? "ông" : "bà") + (rel.lineN ? " nội" : " ngoại") + (rel.side === "NG" ? " bên ngoại" : "");
+    }
     if (rel.d === 4) return "Kỵ (Cao tổ)";
     return "Cao cao tổ (Tiên tổ)";
   }
@@ -4184,7 +4187,7 @@ function initTreeZoom() {
 /* =========================================================================
    PHÂN QUYỀN: điện thoại chỉ xem; chỉnh sửa = máy tính + token của chủ dòng họ
    ========================================================================= */
-const APP_VERSION = "1.4.2";   // khớp VERSION trong sw.js
+const APP_VERSION = "1.4.3";   // khớp VERSION trong sw.js
 const DEFAULT_OWNER_REPO = { owner: "darklife19912", repo: "giapha" };
 const OWNER_KEY = "giapha_owner_v1";
 const IS_PHONE = (() => {

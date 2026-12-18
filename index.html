@@ -547,6 +547,29 @@ td img.deceased { filter: grayscale(100%); }
   background: rgba(255,255,255,.2); padding: 2px 6px; border-radius: 3px;
   margin-left: 6px; text-transform: none;
 }
+.info-win-edit {
+  background: #f0a35e; color: #5c0e08; border: none; border-radius: 4px; cursor: pointer;
+  font-size: 13px; font-weight: bold; padding: 3px 9px; margin-left: 6px; text-transform: none; letter-spacing: 0;
+  vertical-align: middle; white-space: nowrap;
+}
+.info-win-edit:hover { background: #fff; }
+.gender-row { display: flex; flex-wrap: wrap; gap: 2px 22px; }
+.gender-row a { color: #7a2e0e; font-weight: bold; text-decoration: none; }
+.member-search-box { margin: 0 0 14px; }
+.member-search-box input, .sel-filter {
+  width: 100%; box-sizing: border-box; padding: 8px 10px; font-size: 15px;
+  border: 2px solid #c9a06c; border-radius: 6px; background: #fff; margin-bottom: 5px;
+}
+.member-search-box input:focus, .sel-filter:focus { outline: none; border-color: #a63c12; }
+#member-search-results { border: 1px solid #e0c9a8; border-radius: 6px; background: #fffdf8; }
+#member-search-results:empty { display: none; }
+.ms-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; border-bottom: 1px solid #f0e2cc; }
+.ms-item:last-child { border-bottom: none; }
+.ms-item i { color: #8a6a4a; font-size: 12px; }
+.ms-item button { background: #7a2e0e; color: #fff; border: none; border-radius: 4px; padding: 4px 12px; cursor: pointer; }
+.ms-empty { padding: 8px 10px; color: #8a6a4a; }
+.spouse-pick { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.spouse-pick select, #m-father { width: 100%; }
 .info-win-close {
   background: #f0a35e; color: #5c0e08; border: none;
   width: 24px; height: 24px; border-radius: 4px;
@@ -934,6 +957,10 @@ body.is-phone .banner-stage { position: absolute; left: 0; top: 0; transform-ori
   <div class="form-box">
     <button class="form-close" onclick="closeForm()">✕ Đóng</button>
     <h2>Thêm / Sửa thành viên</h2>
+    <div class="member-search-box">
+      <input type="search" id="member-search" autocomplete="off" placeholder="🔍 Tìm thành viên để sửa (gõ tên, không cần dấu)...">
+      <div id="member-search-results"></div>
+    </div>
     <form id="member-form">
       <input type="hidden" id="m-id">
       <div class="grid">
@@ -948,6 +975,7 @@ body.is-phone .banner-stage { position: absolute; left: 0; top: 0; transform-ori
           </select>
         </label>
         <label>Bố (chọn từ danh sách)
+          <input type="search" id="m-father-filter" class="sel-filter" autocomplete="off" placeholder="🔍 Gõ tên để tìm Bố...">
           <select id="m-father"><option value="">-- Không rõ --</option></select>
         </label>
         <label>Mẹ (suy ra từ các vợ của Bố)
@@ -960,6 +988,7 @@ body.is-phone .banner-stage { position: absolute; left: 0; top: 0; transform-ori
           <button type="button" id="m-spouse-add">＋ Thêm vợ</button>
         </div>
         <label>Nghề nghiệp<input id="m-job" placeholder="VD: Nông dân, Bác sĩ..."></label>
+        <label>Số điện thoại (để trống nếu không có)<input id="m-phone" type="tel" inputmode="tel" maxlength="20" placeholder="VD: 0912 345 678"></label>
 
         <label>Ngày sinh (Dương - dd/mm/yyyy hoặc chỉ năm)
           <div class="date-pair">
@@ -1974,6 +2003,7 @@ function refreshAfterData() {
   renderTable();
   renderTree();
   refreshSelects();
+  refreshInfoWindows();
 }
 function saveBoth() {
   normalizeRelations();
@@ -2257,7 +2287,12 @@ document.addEventListener("click", (e) => {
 });
 
 const formOverlay = document.getElementById("form-overlay");
-window.openForm = () => { if (!canEdit()) return; formOverlay.classList.add("active"); settingsMenu.classList.remove("open"); refreshSelects(); };
+window.openForm = () => {
+  if (!canEdit()) return;
+  formOverlay.style.zIndex = String((typeof winZIndex === "number" ? winZIndex : 1300) + 5);   // nằm trên cửa sổ thông tin đang mở
+  formOverlay.classList.add("active"); settingsMenu.classList.remove("open");
+  clearSelFilters(); refreshSelects();
+};
 window.closeForm = () => { formOverlay.classList.remove("active"); };
 
 document.getElementById("menu-add").onclick = () => {
@@ -2603,6 +2638,8 @@ function resetMotherUI() {
 
 /* ---------- Danh sách Vợ / Chồng động (spouses[]) ---------- */
 let spouseRows = [""];
+let spouseFilters = [];
+let spouseRowAll = [];
 const spouseListEl = document.getElementById("m-spouse-list");
 const spouseAddBtn = document.getElementById("m-spouse-add");
 function spouseOrderLabel(i, gender) { return gender === "F" ? "Chồng " + (i + 1) : wifeLabel(i); }
@@ -2648,30 +2685,58 @@ function renderSpouseRows() {
   if (!spouseRows.length) spouseRows = [""];
   document.getElementById("m-spouse-label").textContent = gender === "F" ? "Chồng" : "Vợ";
   spouseAddBtn.textContent = gender === "F" ? "＋ Thêm chồng" : "＋ Thêm vợ";
-  spouseListEl.innerHTML = spouseRows.map((val, i) => {
-    const opts = cands
-      .filter(c => c.id === val || !spouseRows.includes(c.id))
-      .map(c => `<option value="${c.id}"${c.id === val ? " selected" : ""}>${escHtml(c.name)}${c.branch === "ngoai" ? " (ngoại)" : ""}</option>`).join("");
-    return `<div class="spouse-row" data-idx="${i}">
+  spouseRowAll = spouseRows.map((val) => [{ v: "", t: "-- Không có --" }].concat(cands
+    .filter(c => c.id === val || !spouseRows.includes(c.id))
+    .map(c => ({ v: c.id, t: c.name + (c.branch === "ngoai" ? " (ngoại)" : "") }))));
+  spouseListEl.innerHTML = spouseRows.map((val, i) => `<div class="spouse-row" data-idx="${i}">
       <span class="spouse-order">${spouseOrderLabel(i, gender)}</span>
-      <select data-idx="${i}"><option value="">-- Không có --</option>${opts}</select>
+      <div class="spouse-pick">
+        ${spouseRowAll[i].length > 7 ? `<input type="search" class="sel-filter" data-fidx="${i}" autocomplete="off" placeholder="🔍 Gõ tên để tìm..." value="${escHtml(spouseFilters[i] || "")}">` : ""}
+        <select data-idx="${i}"></select>
+      </div>
       <button type="button" class="spouse-del" data-idx="${i}" title="Xóa dòng">×</button>
-    </div>`;
-  }).join("");
+    </div>`).join("");
+  spouseListEl.querySelectorAll("select[data-idx]").forEach(sel => {
+    const i = parseInt(sel.dataset.idx, 10);
+    fillSelect(sel, spouseRowAll[i], spouseFilters[i] || "", spouseRows[i] || "");
+  });
 }
+spouseListEl.addEventListener("input", (e) => {
+  const inp = e.target.closest("input[data-fidx]"); if (!inp) return;
+  const i = parseInt(inp.dataset.fidx, 10);
+  spouseFilters[i] = inp.value;
+  const sel = spouseListEl.querySelector(`select[data-idx="${i}"]`);
+  if (sel) fillSelect(sel, spouseRowAll[i], inp.value, sel.value);
+});
 spouseListEl.addEventListener("change", (e) => {
   const sel = e.target.closest("select[data-idx]"); if (!sel) return;
   spouseRows[parseInt(sel.dataset.idx, 10)] = sel.value;
+  spouseFilters = [];
   renderSpouseRows();
 });
 spouseListEl.addEventListener("click", (e) => {
   const btn = e.target.closest(".spouse-del"); if (!btn) return;
   spouseRows.splice(parseInt(btn.dataset.idx, 10), 1);
   if (!spouseRows.length) spouseRows = [""];
+  spouseFilters = [];
   renderSpouseRows();
 });
-spouseAddBtn.addEventListener("click", () => { spouseRows.push(""); renderSpouseRows(); });
+spouseAddBtn.addEventListener("click", () => { spouseRows.push(""); spouseFilters = []; renderSpouseRows(); });
 motherSelect.addEventListener("change", renderMotherLines);
+
+const foldVN = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
+/* Lọc <select> theo chữ gõ: chỉ giữ mục khớp + mục đang chọn; khi đang lọc hiển thị dạng danh sách để bấm chọn nhanh */
+function fillSelect(sel, all, q, cur) {
+  const n = foldVN(q).trim();
+  const keep = all.filter(o => o.v === "" || o.v === cur || !n || foldVN(o.t).includes(n));
+  sel.innerHTML = keep.map(o => `<option value="${escHtml(o.v)}">${escHtml(o.t)}</option>`).join("");
+  sel.value = cur || "";
+  if (n && keep.length > 1) sel.size = Math.min(7, keep.length); else sel.removeAttribute("size");
+}
+let fatherAll = [{ v: "", t: "-- Không rõ --" }];
+const fatherFilterEl = document.getElementById("m-father-filter");
+fatherFilterEl.addEventListener("input", () => fillSelect(fatherSelect, fatherAll, fatherFilterEl.value, fatherSelect.value));
+function clearSelFilters() { fatherFilterEl.value = ""; spouseFilters = []; }
 
 function refreshSelects() {
   const currentId = document.getElementById("m-id").value;
@@ -2681,19 +2746,21 @@ function refreshSelects() {
   const banned = new Set();
   if (currentId) { banned.add(currentId); descendantIds(currentId).forEach(x => banned.add(x)); }
 
-  const maleOpts = pool
+  fatherAll = [{ v: "", t: "-- Không rõ --" }].concat(pool
     .filter(m => m.gender === "M" && !banned.has(m.id))
-    .map(m => `<option value="${m.id}">${escHtml(m.name)}${m.branch === "ngoai" ? " (ngoại)" : ""}</option>`).join("");
+    .map(m => ({ v: m.id, t: m.name + (m.branch === "ngoai" ? " (ngoại)" : "") })));
   const fVal = fatherSelect.value;
-  fatherSelect.innerHTML = `<option value="">-- Không rõ --</option>` + maleOpts;
-  fatherSelect.value = fVal;
+  fillSelect(fatherSelect, fatherAll, fatherFilterEl.value, fVal);
   updateMotherFromFather();
 
   renderSpouseRows();
 }
 document.getElementById("m-branch").addEventListener("change", refreshSelects);
 document.getElementById("m-gender").addEventListener("change", refreshSelects);
-fatherSelect.addEventListener("change", () => updateMotherFromFather(""));
+fatherSelect.addEventListener("change", () => {
+  updateMotherFromFather("");
+  if (fatherFilterEl.value) { fatherFilterEl.value = ""; fillSelect(fatherSelect, fatherAll, "", fatherSelect.value); }
+});
 
 form.onsubmit = (e) => {
   e.preventDefault();
@@ -2757,6 +2824,7 @@ form.onsubmit = (e) => {
       father: fatherId, mother: motherId,
       spouse: spouseIds[0] || null, spouses: spouseIds,
       job: document.getElementById("m-job").value.trim(),
+      phone: document.getElementById("m-phone").value.replace(/[^0-9+\-.() ]/g, "").trim(),
       dobSolar: dob, dobLunar: dobLunar,
       dodSolar: dod, dodLunar: dodLunar,
       photo,
@@ -2777,14 +2845,14 @@ form.onsubmit = (e) => {
     if (branch === "ngoai") membersNgoai.push(member);
     else members.push(member);
     saveBoth();
-    form.reset();
+    form.reset(); clearSelFilters();
     document.getElementById("m-id").value = "";
     resetMotherUI();
     closeForm();
   });
 };
 document.getElementById("btn-reset").onclick = () => {
-  form.reset();
+  form.reset(); clearSelFilters();
   document.getElementById("m-id").value = "";
   resetMotherUI();
 };
@@ -2838,7 +2906,27 @@ function renderTable() {
       <td><button onclick="editMember('${m.id}')">Sửa</button> <button onclick="deleteMember('${m.id}')">Xóa</button></td>
     </tr>`;
   }).join("");
+  const msq = document.getElementById("member-search"); if (msq && msq.value) applyMemberSearch();
 }
+
+/* Ô tìm kiếm trong form: gợi ý ngay danh sách khớp (bấm "Sửa") và lọc luôn hai bảng bên dưới */
+const memberSearchEl = document.getElementById("member-search");
+const memberSearchRes = document.getElementById("member-search-results");
+function applyMemberSearch() {
+  const n = foldVN(memberSearchEl.value).trim();
+  document.querySelectorAll("#member-table tbody tr, #member-table-ngoai tbody tr").forEach(tr => {
+    tr.style.display = (!n || foldVN(tr.textContent).includes(n)) ? "" : "none";
+  });
+  if (!n) { memberSearchRes.innerHTML = ""; return; }
+  const hit = getAllMembers().filter(x => foldVN(x.name).includes(n)).slice(0, 12);
+  memberSearchRes.innerHTML = hit.length
+    ? hit.map(x => `<div class="ms-item"><span>${escHtml(x.name)} <i>${membersNgoai.some(y => y.id === x.id) ? "ngoại tộc" : "nội tộc"}${x.dobSolar || x.dobLunar ? " · " + escHtml(x.dobSolar || x.dobLunar) : ""}</i></span><button type="button" data-edit="${x.id}">Sửa</button></div>`).join("")
+    : `<div class="ms-empty">Không có thành viên khớp.</div>`;
+}
+memberSearchEl.addEventListener("input", applyMemberSearch);
+memberSearchRes.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-edit]"); if (b) editMember(b.dataset.edit);
+});
 
 window.editMember = (id) => {
   if (!canEdit()) return;
@@ -2849,10 +2937,12 @@ window.editMember = (id) => {
   document.getElementById("m-gender").value = m.gender;
   document.getElementById("m-branch").value = m.branch || (membersNgoai.some(x => x.id === id) ? "ngoai" : "noi");
   spouseRows = (Array.isArray(m.spouses) && m.spouses.length) ? m.spouses.slice() : (m.spouse ? [m.spouse] : [""]);
+  clearSelFilters();
   refreshSelects();
   fatherSelect.value = m.father || "";
   updateMotherFromFather(m.mother || "");
   document.getElementById("m-job").value = m.job || "";
+  document.getElementById("m-phone").value = m.phone || "";
   dobSolarEl.value = m.dobSolar || ""; dobLunarEl.value = m.dobLunar || "";
   dodSolarEl.value = m.dodSolar || ""; dodLunarEl.value = m.dodLunar || "";
   document.getElementById("m-bio").value = m.note || "";
@@ -3099,6 +3189,8 @@ function vaiVeText(m, gens) {
   const theTo = g <= 6 ? THE_TO[g] : `Thế hệ thứ ${g}`;
   const isNgoai = membersNgoai.some(x => x.id === m.id);
   if (isNgoai) {
+    const moN = m.mother ? members.find(x => x.id === m.mother) : null;
+    if (moN && moN.gender === "F") return `Đời ${g} — con của con gái ${moN.name}`;
     const sp = spousesOf(m).find(s => gens.get(s.id) != null);
     return `Đời ${g}` + (sp ? ` — ${m.gender === "F" ? "vợ" : "chồng"} của ${sp.name}` : "");
   }
@@ -3214,7 +3306,8 @@ function renderInfoContent(win, memberId) {
 
   let infoHtml = reminderBlockHtml(m);
   infoHtml += `<div><b>Vai vế / Cách gọi:</b> ${vaiVeText(m, gens)}</div>`;
-  infoHtml += `<div><b>Giới tính:</b> ${m.gender === "M" ? "Nam" : "Nữ"}</div>`;
+  const phoneTxt = String(m.phone || "").trim();
+  infoHtml += `<div class="gender-row"><span><b>Giới tính:</b> ${m.gender === "M" ? "Nam" : "Nữ"}</span>${phoneTxt ? `<span class="phone-part"><b>SĐT:</b> <a href="tel:${escHtml(phoneTxt.replace(/[^\d+]/g, ""))}">${escHtml(phoneTxt)}</a></span>` : ""}</div>`;
   infoHtml += `<div><b>Nghề nghiệp:</b> ${m.job || "—"}</div>`;
   infoHtml += `<div><b>Bố:</b> ${clickable(fatherObj, "Không rõ")}</div>`;
   const mInfo = motherInfo(m);
@@ -3301,15 +3394,7 @@ function renderInfoContent(win, memberId) {
     infoHtml += relOpen(LV_KEYS[lv] || ("d" + lv), title, list.length);
     list.forEach(e => {
       const ch = e.member;
-      const dob = ch.dobSolar || ch.dobLunar || "";
-      const dod = ch.dodSolar || ch.dodLunar || "";
-      const dateStr = [dob && "SN: " + dob, dod && "MN: " + dod].filter(Boolean).join(" - ");
-      const spListC = spousesOf(ch);
-      const spTxt = spListC.length ? ` — ${ch.gender === "F" ? "Chồng" : "Vợ"}: ` + spListC.map(x => `<span class="link-name" data-target-id="${x.id}">${x.name}</span>`).join(", ") : "";
-      const gC = gens.get(ch.id);
-      const tagC = childParentTag(ch, lv > 1);
-      const viaTxt = lv > 1 ? ` — ${lv === 2 && !e.role && e.via.gender === "F" ? "con của con gái" : "con của"} <span class="link-name" data-target-id="${e.via.id}">${e.via.name}</span>` : "";
-      infoHtml += `<li>${descRole(lv, e)} <span class="link-name" data-target-id="${ch.id}">${ch.name}</span>${gC != null && gC >= 1 ? " — đời " + gC : ""}${viaTxt}${tagC ? " — " + tagC : ""}${dateStr ? " — " + dateStr : ""}${spTxt}</li>`;
+      infoHtml += `<li>${descRole(lv, e)} <span class="link-name" data-target-id="${ch.id}">${ch.name}</span></li>`;
     });
     infoHtml += `</ul></div>`;
   }
@@ -3324,7 +3409,7 @@ function renderInfoContent(win, memberId) {
 
   win.innerHTML = `
     <div class="info-win-header">
-      <span>${m.name.toUpperCase()} ${branchTag}</span>
+      <span>${escHtml(m.name.toUpperCase())} <button type="button" class="info-win-edit owner-only" title="Chỉnh sửa thành viên này">✎ Sửa</button> ${branchTag}</span>
       <button class="info-win-close" title="Đóng">✕</button>
     </div>
     <div class="info-win-body">
@@ -3337,6 +3422,8 @@ function renderInfoContent(win, memberId) {
   `;
 
   win.querySelectorAll("input[data-remind]").forEach(box => { box.onchange = () => setReminder(m.id, box.dataset.remind, box.checked); });
+  const editBtn = win.querySelector(".info-win-edit");
+  if (editBtn) editBtn.onclick = (e) => { e.stopPropagation(); if (canEdit()) editMember(m.id); };
   win.querySelector(".info-win-close").onclick = (e) => { e.stopPropagation(); win.remove(); if (history.state && history.state.info) history.back(); };
   win.querySelectorAll(".link-name").forEach(el => {
     el.onclick = (e) => { e.stopPropagation(); const targetId = el.dataset.targetId; if (targetId) showMemberInfo(targetId); };
@@ -3385,7 +3472,7 @@ window.showMemberInfo = (id) => {
   win.addEventListener("mousedown", (e) => {
     const header = e.target.closest(".info-win-header");
     if (!header) return;
-    if (e.target.closest(".info-win-close")) return;
+    if (e.target.closest(".info-win-close, .info-win-edit")) return;
     dragging = true; startX = e.clientX; startY = e.clientY;
     const rect = win.getBoundingClientRect();
     origLeft = rect.left; origTop = rect.top;
@@ -3406,7 +3493,7 @@ window.showMemberInfo = (id) => {
   win.addEventListener("touchstart", (e) => {
     const header = e.target.closest(".info-win-header");
     if (!header) return;
-    if (e.target.closest(".info-win-close")) return;
+    if (e.target.closest(".info-win-close, .info-win-edit")) return;
     const t = e.touches[0];
     touchDragging = true; touchStartX = t.clientX; touchStartY = t.clientY;
     const rect = win.getBoundingClientRect();
@@ -3498,7 +3585,13 @@ function buildTreeData() {
 
   const primaries = members.filter(m => !secondaryOf.has(m.id));
 
-  // Neo cha/mẹ; con của con gái nội tộc (cháu ngoại) KHÔNG vẽ trên cây
+  /* Con của con gái nội tộc lưu ở kho NGOẠI TỘC: vẫn vẽ dưới mẹ (1 đời) */
+  const leafNg = new Set(membersNgoai.filter(x => {
+    const mo = x.mother && byId.get(x.mother);
+    return mo && mo.gender === "F" && hasClanParent(mo) && !secondaryOf.has(mo.id);
+  }).map(x => x.id));
+
+  // Neo cha/mẹ; con của con gái nội tộc hiện 1 đời, đời sau của họ KHÔNG vẽ trên cây
   const anchorOf = new Map();
   primaries.forEach(c => {
     let anchor = null, viaDaughter = false;
@@ -3515,13 +3608,15 @@ function buildTreeData() {
       const owner = mn && spousesOf(mn).find(sp => inClan(sp.id));
       if (owner) { const a = primaryOf(owner.id); if (a !== c.id) anchor = a; }
     }
-    anchorOf.set(c.id, { anchor, viaDaughter });
+    anchorOf.set(c.id, { anchor, viaDaughter, underLeaf: leafNg.has(c.father) || leafNg.has(c.mother) });
   });
+  /* Con của con gái nội tộc: HIỆN trên cây (dưới mẹ). Đời sau của họ (cháu của con gái) thì ẨN. */
   const isHidden = (id, depth = 0) => {
     const e = anchorOf.get(id);
-    if (!e) return false;
-    if (e.viaDaughter) return true;
-    if (!e.anchor || depth > 40) return false;
+    if (e && e.underLeaf) return true;
+    if (!e || !e.anchor || e.viaDaughter || depth > 40) return false;
+    const pe = anchorOf.get(e.anchor);
+    if (pe && pe.viaDaughter) return true;
     return isHidden(e.anchor, depth + 1);
   };
   const hiddenSet = new Set(primaries.filter(c => isHidden(c.id)).map(c => c.id));
@@ -3535,6 +3630,13 @@ function buildTreeData() {
       if (!childrenOf.has(e.anchor)) childrenOf.set(e.anchor, []);
       childrenOf.get(e.anchor).push(c);
     } else roots.push(c);
+  });
+  /* Con của con gái nội tộc đang lưu ở kho NGOẠI TỘC: vẫn vẽ dưới mẹ (chỉ 1 đời, không vẽ đời sau) */
+  membersNgoai.forEach(x => {
+    if (!leafNg.has(x.id)) return;
+    const a = primaryOf(x.mother);
+    if (!childrenOf.has(a)) childrenOf.set(a, []);
+    if (!childrenOf.get(a).some(c => c.id === x.id)) childrenOf.get(a).push(x);
   });
 
   const visited = new Set();
@@ -4050,7 +4152,7 @@ function initTreeZoom() {
 /* =========================================================================
    PHÂN QUYỀN: điện thoại chỉ xem; chỉnh sửa = máy tính + token của chủ dòng họ
    ========================================================================= */
-const APP_VERSION = "1.3.1";   // khớp VERSION trong sw.js
+const APP_VERSION = "1.4.0";   // khớp VERSION trong sw.js
 const DEFAULT_OWNER_REPO = { owner: "darklife19912", repo: "giapha" };
 const OWNER_KEY = "giapha_owner_v1";
 const IS_PHONE = (() => {

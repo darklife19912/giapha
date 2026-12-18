@@ -1,5 +1,5 @@
 /* Gia Phả Dòng Họ — Service Worker: chạy offline + tự cập nhật theo website */
-const VERSION = "1.4.3";   // tăng số này mỗi lần phát hành để làm mới toàn bộ bộ nhớ đệm
+const VERSION = "1.4.4";   // tăng số này mỗi lần phát hành để làm mới toàn bộ bộ nhớ đệm
 const CACHE = "giapha-" + VERSION;
 
 const CORE = [

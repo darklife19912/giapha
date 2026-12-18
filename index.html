@@ -3058,6 +3058,13 @@ function computeGens() {
   }
   return gens;
 }
+/* Mẹ của p: theo dữ liệu; nếu chưa ghi mẹ mà Bố chỉ có ĐÚNG MỘT vợ thì suy ra đó là mẹ (giống quy tắc khi nhập form) */
+function motherIdOf(p) {
+  if (p.mother) return p.mother;
+  const f = p.father ? findMemberAnywhere(p.father) : null;
+  const w = f ? getWivesOf(f) : [];
+  return w.length === 1 ? w[0].id : null;
+}
 function ancestorMap(x) {
   const res = new Map();
   let frontier = [{ p: x, d: 0, side: null, path: [x] }];
@@ -3065,7 +3072,7 @@ function ancestorMap(x) {
     const next = [];
     for (const f of frontier) {
       if (f.d >= 14) continue;
-      for (const [key, pid] of [["N", f.p.father], ["NG", f.p.mother]]) {
+      for (const [key, pid] of [["N", f.p.father], ["NG", motherIdOf(f.p)]]) {
         const par = pid ? findMemberAnywhere(pid) : null;
         if (!par || res.has(par.id) || par.id === x.id) continue;
         const side = f.side || key;
@@ -4187,7 +4194,7 @@ function initTreeZoom() {
 /* =========================================================================
    PHÂN QUYỀN: điện thoại chỉ xem; chỉnh sửa = máy tính + token của chủ dòng họ
    ========================================================================= */
-const APP_VERSION = "1.4.3";   // khớp VERSION trong sw.js
+const APP_VERSION = "1.4.4";   // khớp VERSION trong sw.js
 const DEFAULT_OWNER_REPO = { owner: "darklife19912", repo: "giapha" };
 const OWNER_KEY = "giapha_owner_v1";
 const IS_PHONE = (() => {

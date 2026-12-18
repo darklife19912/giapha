@@ -3271,6 +3271,23 @@ function relativeRoleText(V, x, deg) {
   const base = older === null ? "Anh/Chị/Em" : (older ? (male ? "Anh" : "Chị") : "Em");
   return base + " họ";
 }
+/* Sắp xếp theo vị trí thẻ trên cây gia phả: từ trái sang phải (cùng cột thì trên trước); người không có thẻ xếp cuối theo năm sinh */
+function sortByTreePos(arr, get = (x) => x) {
+  const pos = new Map();
+  document.querySelectorAll("#tree-content .person-card[data-id]").forEach(el => {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && !pos.has(el.dataset.id)) pos.set(el.dataset.id, { x: r.left + r.width / 2, y: r.top });
+  });
+  const base = sortByBirth(arr.slice(), get);
+  const idx = new Map(base.map((v, i) => [v, i]));
+  return base.sort((a, b) => {
+    const pa = pos.get(get(a).id), pb = pos.get(get(b).id);
+    if (pa && pb) return (Math.abs(pa.x - pb.x) > 2 ? pa.x - pb.x : pa.y - pb.y) || idx.get(a) - idx.get(b);
+    if (pa) return -1;
+    if (pb) return 1;
+    return idx.get(a) - idx.get(b);
+  });
+}
 const infoCollapse = new Map();   // trạng thái mở/đóng, chỉ lưu trong phiên
 function renderInfoContent(win, memberId) {
   const m = findMemberAnywhere(memberId);
@@ -3331,7 +3348,7 @@ function renderInfoContent(win, memberId) {
       infoHtml += `<div><b>Ngày mất (Âm):</b> ${m.dodLunar}</div>`;
   }
 
-  const siblings = sortByBirth(getSiblings(m));
+  const siblings = sortByTreePos(getSiblings(m));
   if (siblings.length > 0) {
     infoHtml += relOpen("anhem", "Anh chị em ruột", siblings.length);
     siblings.forEach(sb => {
@@ -3346,7 +3363,7 @@ function renderInfoContent(win, memberId) {
   [[1, "bac", "Danh sách bác, chú, cô, cậu, dì"], [2, "ho", "Anh chị em họ"]].forEach(([deg, key, title]) => {
     if (!cousins[deg].length) return;
     infoHtml += relOpen(key, title, cousins[deg].length);
-    sortByBirth(cousins[deg]).forEach(c => {
+    sortByTreePos(cousins[deg]).forEach(c => {
       infoHtml += `<li>${relativeRoleText(m, c, deg)} <span class="link-name" data-target-id="${c.id}">${c.name}</span></li>`;
     });
     infoHtml += `</ul></div>`;
@@ -3388,7 +3405,7 @@ function renderInfoContent(win, memberId) {
     : lv === 2 ? (e.via.gender === "F" ? "Cháu ngoại" : "Cháu nội")
     : LV_NAMES[Math.min(lv, 6)].replace(/^./, c => c.toUpperCase());
   for (let lv = 1; lv <= levels.length; lv++) {
-    const list = levels[lv - 1] || [];
+    const list = sortByTreePos(levels[lv - 1] || [], x => x.member);
     const title = lv <= 6 ? "Danh sách " + LV_NAMES[lv] : "Danh sách con cháu đời thứ " + lv + " kể từ người này";
     if (!list.length) continue;               // không có thì để trống (không hiện mục)
     infoHtml += relOpen(LV_KEYS[lv] || ("d" + lv), title, list.length);
@@ -4152,7 +4169,7 @@ function initTreeZoom() {
 /* =========================================================================
    PHÂN QUYỀN: điện thoại chỉ xem; chỉnh sửa = máy tính + token của chủ dòng họ
    ========================================================================= */
-const APP_VERSION = "1.4.0";   // khớp VERSION trong sw.js
+const APP_VERSION = "1.4.1";   // khớp VERSION trong sw.js
 const DEFAULT_OWNER_REPO = { owner: "darklife19912", repo: "giapha" };
 const OWNER_KEY = "giapha_owner_v1";
 const IS_PHONE = (() => {

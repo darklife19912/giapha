@@ -3374,19 +3374,26 @@ function renderInfoContent(win, memberId) {
 
   /* Danh sách vai vế xếp từ CAO xuống THẤP: cao tổ, kỵ, cụ, ông bà, bác/chú/cô/cậu/dì, anh chị em ruột, anh chị em họ,
      rồi con, cháu, chắt, chút, chít. Bác/chú/cô/cậu/dì và anh chị em họ tính theo ĐỜI (cùng huyết thống trong dòng họ). */
-  const gm = gens.get(m.id);
+  /* Vợ ngoại tộc của con trai nội tộc: các danh sách họ hàng lấy theo gia đình CHỒNG (cách gọi giống chồng; riêng anh chị em chồng gọi theo vai dâu) */
+  const Hs = (m.gender === "F" && membersNgoai.some(x => x.id === m.id) && !members.some(x => x.id === m.father || x.id === m.mother))
+    ? spousesOf(m).find(sp => members.some(x => x.id === sp.id) && gens.get(sp.id) != null) || null : null;
+  const V = Hs || m;
+  const Vf = V.father ? findMemberAnywhere(V.father) : null;
+  const Vm = motherIdOf(V) ? findMemberAnywhere(motherIdOf(V)) : null;
+  const gm = gens.get(V.id);
   const parentSibIds = new Set();
-  [fatherObj, motherObj].filter(Boolean).forEach(p => getSiblings(p).forEach(u => parentSibIds.add(u.id)));
+  [Vf, Vm].filter(Boolean).forEach(p => getSiblings(p).forEach(u => parentSibIds.add(u.id)));
+  const vSibs = getSiblings(V);
   const sibList = getSiblings(m);
   let uncleList, cousinList;
   if (gm != null) {
-    const sibIds = new Set(sibList.map(x => x.id));
-    const isCol = (x) => { if (x.id === m.id) return false; const r = bloodRel(m, x, gens); return !!(r && r.kind === "col"); };
+    const sibIds = new Set(vSibs.map(x => x.id));
+    const isCol = (x) => { if (x.id === V.id) return false; const r = bloodRel(V, x, gens); return !!(r && r.kind === "col"); };
     const all = getAllMembers();
     uncleList = all.filter(x => gens.get(x.id) === gm - 1 && isCol(x));
     cousinList = all.filter(x => gens.get(x.id) === gm && !sibIds.has(x.id) && isCol(x));
   } else {
-    const old = getRelativesByFatherGen(m, gens);
+    const old = getRelativesByFatherGen(V, gens);
     uncleList = old[1]; cousinList = old[2];
   }
   const secHtml = (key, title, items, roleFn) => {
@@ -3396,15 +3403,16 @@ function renderInfoContent(win, memberId) {
     return h + `</ul></div>`;
   };
   const ancGroups = new Map();
-  ancestorMap(m).forEach(e => { if (e.d >= 2) { const k = Math.min(e.d, 5); if (!ancGroups.has(k)) ancGroups.set(k, []); ancGroups.get(k).push(e.m); } });
+  ancestorMap(V).forEach(e => { if (e.d >= 2) { const k = Math.min(e.d, 5); if (!ancGroups.has(k)) ancGroups.set(k, []); ancGroups.get(k).push(e.m); } });
   [[5, "caoto", "Danh sách cao tổ (tiên tổ)"], [4, "ky", "Danh sách kỵ"], [3, "cu", "Danh sách cụ"], [2, "ong", "Danh sách ông bà"]].forEach(([k, key, title]) => {
-    infoHtml += secHtml(key, title, ancGroups.get(k) || [], x => kinTerm(m, x, gens) || title.replace("Danh sách ", ""));
+    infoHtml += secHtml(key, title, ancGroups.get(k) || [], x => kinTerm(V, x, gens) || title.replace("Danh sách ", ""));
   });
+  if (Hs) infoHtml += secHtml("bomechong", "Bố mẹ chồng", [Vf, Vm].filter(Boolean), x => x.gender === "F" ? "Mẹ chồng" : "Bố chồng");
   /* Bác/Chú/Cô/Cậu/Dì: anh/chị của bố hoặc mẹ → Bác; em trai của bố → Chú; em gái của bố → Cô;
      em trai của mẹ → Cậu; em gái của mẹ → Dì. Vợ/chồng: vợ bác → Bác gái; chồng bác (chị của bố/mẹ) → Bác trai;
      vợ chú → Thím; chồng cô, chồng dì → Dượng; vợ cậu → Mợ. Thứ bậc so theo nhánh dòng họ, không so năm sinh trực tiếp. */
   const uncleBase = (x) => {
-    const r = bloodRel(m, x, gens), viaMother = !!(r && r.side === "NG"), P = viaMother ? motherObj : fatherObj;
+    const r = bloodRel(V, x, gens), viaMother = !!(r && r.side === "NG"), P = viaMother ? Vm : Vf;
     const o = P ? lineageOlder(x, P) : null, f = x.gender === "F";
     const young = viaMother ? (f ? "Dì" : "Cậu") : (f ? "Cô" : "Chú");
     return o === true ? "Bác" : (o === false ? young : "Bác/" + young);
@@ -3422,10 +3430,29 @@ function renderInfoContent(win, memberId) {
   });
   infoHtml += secHtml("bac", "Danh sách bác, chú, cô, cậu, dì", uncleAll, x => uncleRoles.get(x.id) || "");
   const cousinRole = (x) => {
-    const o = lineageOlder(x, m), male = x.gender !== "F";
+    const o = lineageOlder(x, V), male = x.gender !== "F";
     return (o === null ? "Anh/Chị/Em" : (o ? (male ? "Anh" : "Chị") : "Em")) + " họ";
   };
-  infoHtml += secHtml("anhem", "Anh chị em ruột", sibList, x => kinTerm(m, x, gens) || "Anh/Chị/Em ruột");
+  if (Hs) {
+    /* anh chị em của chồng và vợ/chồng của họ */
+    const inl = new Map(), items = [];
+    vSibs.forEach(x => {
+      const o = olderThan(x, V), male = x.gender !== "F";
+      inl.set(x.id, male ? (o === null ? "Anh/Em chồng" : (o ? "Anh chồng" : "Em trai chồng")) : (o === null ? "Chị/Em chồng" : (o ? "Chị chồng" : "Em gái chồng")));
+      items.push(x);
+    });
+    vSibs.forEach(x => {
+      const o = olderThan(x, V), male = x.gender !== "F";
+      spousesOf(x).forEach(sp => {
+        if (sp.id === m.id || inl.has(sp.id) || sp.gender === x.gender) return;
+        inl.set(sp.id, male ? (o === null ? "Chị/Em dâu" : (o ? "Chị dâu" : "Em dâu")) : (o === null ? "Anh/Em rể" : (o ? "Anh rể" : "Em rể")));
+        items.push(sp);
+      });
+    });
+    infoHtml += secHtml("anhemchong", "Anh chị em chồng", items, x => inl.get(x.id) || "");
+  } else {
+    infoHtml += secHtml("anhem", "Anh chị em ruột", sibList, x => kinTerm(m, x, gens) || "Anh/Chị/Em ruột");
+  }
   infoHtml += secHtml("ho", "Anh chị em họ", cousinList, cousinRole);
 
   /* Hậu duệ theo từng đời: con, cháu, chắt, chút, chít, chít chít… (có thu gọn / mở rộng từng mục) */
@@ -3448,7 +3475,7 @@ function renderInfoContent(win, memberId) {
     const seenX = new Set([m.id]);
     levels.forEach(l => (l || []).forEach(e => seenX.add(e.member.id)));
     const sibs = sibList;
-    const cousinSame = cousinList;
+    const cousinSame = Hs ? [] : cousinList;
     sibs.concat(cousinSame).forEach(x => seenX.add(x.id));
     const extra2 = [], extra3 = [];
     const add = (arr, c, via, role) => { if (!seenX.has(c.id)) { seenX.add(c.id); arr.push({ member: c, via, role }); } };
@@ -4228,7 +4255,7 @@ function initTreeZoom() {
 /* =========================================================================
    PHÂN QUYỀN: điện thoại chỉ xem; chỉnh sửa = máy tính + token của chủ dòng họ
    ========================================================================= */
-const APP_VERSION = "1.4.6";   // khớp VERSION trong sw.js
+const APP_VERSION = "1.4.7";   // khớp VERSION trong sw.js
 const DEFAULT_OWNER_REPO = { owner: "darklife19912", repo: "giapha" };
 const OWNER_KEY = "giapha_owner_v1";
 const IS_PHONE = (() => {

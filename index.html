@@ -1016,9 +1016,10 @@ body.is-phone .banner-stage { position: absolute; left: 0; top: 0; transform-ori
           <input type="search" id="m-father-filter" class="sel-filter" autocomplete="off" placeholder="🔍 Gõ tên để tìm Bố...">
           <select id="m-father"><option value="">-- Không rõ --</option></select>
         </label>
-        <label>Mẹ (suy ra từ các vợ của Bố)
-          <div id="m-mother-display" class="mother-box">Tự động điền khi chọn Bố</div>
-          <select id="m-mother-select" style="display:none;margin-top:6px;"><option value="">-- Chọn Mẹ ruột --</option></select>
+        <label>Mẹ (tự điền theo Bố – vẫn chọn lại được, VD con của con gái đã ly hôn)
+          <div id="m-mother-display" class="mother-box">Tự động điền khi chọn Bố; hoặc chọn Mẹ ở ô bên dưới</div>
+          <input type="search" id="m-mother-filter" class="sel-filter" autocomplete="off" placeholder="🔍 Gõ tên để tìm Mẹ..." style="margin-top:6px;">
+          <select id="m-mother-select"><option value="">-- Không rõ --</option></select>
         </label>
         <div class="spouse-field">
           <span class="field-title" id="m-spouse-label">Vợ</span>
@@ -2653,38 +2654,56 @@ function descendantIds(id) {
 
 function renderMotherLines() {
   const f = fatherSelect.value ? findMemberAnywhere(fatherSelect.value) : null;
-  if (!f) { motherDisplay.textContent = "Tự động điền khi chọn Bố"; return; }
+  if (!f) { motherDisplay.textContent = motherSelect.value ? "Mẹ chọn thủ công (chưa có Bố)" : "Tự động điền khi chọn Bố; hoặc chọn Mẹ ở ô bên dưới"; return; }
   const wives = getWivesOf(f);
-  if (!wives.length) { motherDisplay.textContent = "(Bố chưa có vợ liên kết)"; return; }
-  if (wives.length === 1) { motherDisplay.innerHTML = `${escHtml(wives[0].name)} <b>(Mẹ ruột)</b>`; return; }
+  if (!wives.length) { motherDisplay.textContent = "(Bố chưa có vợ liên kết – chọn Mẹ ở ô bên dưới)"; return; }
+  if (wives.length === 1 && motherSelect.value === wives[0].id) { motherDisplay.innerHTML = `${escHtml(wives[0].name)} <b>(Mẹ ruột)</b>`; return; }
   const chosen = motherSelect.value || wives[0].id;
   motherDisplay.innerHTML = wives.map((w, i) => {
     const role = (w.id === chosen) ? "<b>Mẹ ruột</b>" : "Mẹ kế";
-    return `${wifeLabel(i)}: ${escHtml(w.name)} — ${role}`;
+    return `${wifeLabel(wives.length > 1 ? i : 0)}: ${escHtml(w.name)} — ${role}`;
   }).join("<br>");
+}
+/* Mẹ: danh sách mọi phụ nữ (vợ của Bố xếp đầu). Tự đồng bộ theo Bố, nhưng KHÔNG khóa cứng: có thể chọn tay. */
+let motherAll = [{ v: "", t: "-- Không rõ --" }];
+let motherManual = false;                       // true khi người dùng tự chọn Mẹ
+const motherFilterEl = document.getElementById("m-mother-filter");
+function buildMotherOptions(cur) {
+  const f = fatherSelect.value ? findMemberAnywhere(fatherSelect.value) : null;
+  const wives = f ? getWivesOf(f) : [];
+  const currentId = document.getElementById("m-id").value;
+  const banned = new Set();
+  if (currentId) { banned.add(currentId); descendantIds(currentId).forEach(x => banned.add(x)); }
+  const wiveIds = new Set(wives.map(w => w.id));
+  const label = (w) => w.name + (membersNgoai.some(x => x.id === w.id) ? " (ngoại)" : "");
+  const others = getAllMembers().filter(x => x.gender === "F" && !wiveIds.has(x.id) && !banned.has(x.id))
+    .sort((a, b) => (a.name || "").localeCompare(b.name || "", "vi"));
+  motherAll = [{ v: "", t: "-- Không rõ --" }]
+    .concat(wives.map((w, i) => ({ v: w.id, t: `${wifeLabel(wives.length > 1 ? i : 0)} của Bố: ${label(w)}` })))
+    .concat(others.map(w => ({ v: w.id, t: label(w) })));
+  fillSelect(motherSelect, motherAll, motherFilterEl.value, cur || "");
 }
 function updateMotherFromFather(preferId) {
   const f = fatherSelect.value ? findMemberAnywhere(fatherSelect.value) : null;
   const wives = f ? getWivesOf(f) : [];
-  const prev = preferId !== undefined ? preferId : motherSelect.value;
-  if (wives.length > 1) {
-    motherSelect.innerHTML = wives.map((w, i) => `<option value="${w.id}">${wifeLabel(i)}: ${escHtml(w.name)}</option>`).join("");
-    motherSelect.value = wives.some(w => w.id === prev) ? prev : wives[0].id;   // mặc định: vợ cả
-    motherSelect.style.display = "";
-  } else {
-    motherSelect.innerHTML = `<option value="">-- Chọn Mẹ ruột --</option>`;
-    motherSelect.style.display = "none";
+  let cur = preferId !== undefined ? preferId : motherSelect.value;
+  if (preferId === undefined && !motherManual) {
+    if (wives.length) cur = wives.some(w => w.id === cur) ? cur : wives[0].id;   // mặc định: vợ cả của Bố
+    else cur = "";                                                                // bỏ Bố → bỏ Mẹ tự điền
   }
+  buildMotherOptions(cur);
   renderMotherLines();
   renderSpouseRows();
 }
+function onFatherChanged() { updateMotherFromFather(); }
 function resetMotherUI() {
-  motherSelect.innerHTML = `<option value="">-- Chọn Mẹ ruột --</option>`;
-  motherSelect.style.display = "none";
-  motherDisplay.textContent = "Tự động điền khi chọn Bố";
+  motherManual = false; motherFilterEl.value = "";
+  buildMotherOptions("");
+  motherDisplay.textContent = "Tự động điền khi chọn Bố; hoặc chọn Mẹ ở ô bên dưới";
   spouseRows = [""];
   renderSpouseRows();
 }
+motherFilterEl.addEventListener("input", () => fillSelect(motherSelect, motherAll, motherFilterEl.value, motherSelect.value));
 
 /* ---------- Danh sách Vợ / Chồng động (spouses[]) ---------- */
 let spouseRows = [""];
@@ -2772,7 +2791,20 @@ spouseListEl.addEventListener("click", (e) => {
   renderSpouseRows();
 });
 spouseAddBtn.addEventListener("click", () => { spouseRows.push(""); spouseFilters = []; renderSpouseRows(); });
-motherSelect.addEventListener("change", renderMotherLines);
+motherSelect.addEventListener("change", () => {
+  motherManual = true;
+  if (motherFilterEl.value) { motherFilterEl.value = ""; fillSelect(motherSelect, motherAll, "", motherSelect.value); }
+  /* đồng bộ ngược: chưa chọn Bố mà Mẹ có đúng 1 chồng → tự điền Bố */
+  const mo = motherSelect.value ? findMemberAnywhere(motherSelect.value) : null;
+  if (mo && !fatherSelect.value) {
+    const hus = spousesOf(mo).filter(x => x.gender === "M");
+    if (hus.length === 1 && fatherAll.some(o => o.v === hus[0].id)) {
+      fatherFilterEl.value = ""; fillSelect(fatherSelect, fatherAll, "", hus[0].id);
+    }
+  }
+  renderMotherLines();
+  renderSpouseRows();
+});
 
 const foldVN = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
 /* Lọc <select> theo chữ gõ: chỉ giữ mục khớp + mục đang chọn; khi đang lọc hiển thị dạng danh sách để bấm chọn nhanh */
@@ -2786,7 +2818,7 @@ function fillSelect(sel, all, q, cur) {
 let fatherAll = [{ v: "", t: "-- Không rõ --" }];
 const fatherFilterEl = document.getElementById("m-father-filter");
 fatherFilterEl.addEventListener("input", () => fillSelect(fatherSelect, fatherAll, fatherFilterEl.value, fatherSelect.value));
-function clearSelFilters() { fatherFilterEl.value = ""; spouseFilters = []; }
+function clearSelFilters() { fatherFilterEl.value = ""; motherFilterEl.value = ""; spouseFilters = []; }
 
 function refreshSelects() {
   const currentId = document.getElementById("m-id").value;
@@ -2808,7 +2840,7 @@ function refreshSelects() {
 document.getElementById("m-branch").addEventListener("change", refreshSelects);
 document.getElementById("m-gender").addEventListener("change", refreshSelects);
 fatherSelect.addEventListener("change", () => {
-  updateMotherFromFather("");
+  onFatherChanged();
   if (fatherFilterEl.value) { fatherFilterEl.value = ""; fillSelect(fatherSelect, fatherAll, "", fatherSelect.value); }
 });
 
@@ -2845,18 +2877,9 @@ form.onsubmit = (e) => {
   const existing = findMemberAnywhere(id);
 
   const fatherId = fatherSelect.value || null;
-  let motherId = null;
-  const fObj = fatherId ? findMemberAnywhere(fatherId) : null;
-  const sameFather = !!(existing && existing.father === fatherId);
-  if (fObj) {
-    const wives = getWivesOf(fObj);
-    if (wives.length > 1) motherId = motherSelect.value || (sameFather ? existing.mother : null) || null;
-    else if (wives.length === 1) motherId = (sameFather && existing.mother) ? existing.mother : wives[0].id;
-    else motherId = sameFather ? (existing.mother || null) : null;
-  } else if (existing && !existing.father) {
-    motherId = existing.mother || null;       // giữ nguyên mẹ đã lưu khi không chọn bố
-  }
+  const motherId = motherSelect.value || null;   // Mẹ lấy đúng theo ô chọn (tự điền theo Bố, hoặc chọn tay)
   if (motherId === id || fatherId === id) { alert("Quan hệ cha/mẹ không hợp lệ."); return; }
+  if (motherId && descendantIds(id).has(motherId)) { alert("Không thể chọn hậu duệ làm Mẹ (vòng lặp quan hệ)."); return; }
   if (fatherId && descendantIds(id).has(fatherId)) { alert("Không thể chọn hậu duệ làm Bố (vòng lặp quan hệ)."); return; }
 
   const spouseIds = [...new Set(spouseRows.filter(Boolean))].filter(x => x !== id);
@@ -2991,7 +3014,10 @@ window.editMember = (id) => {
   clearSelFilters();
   refreshSelects();
   fatherSelect.value = m.father || "";
-  updateMotherFromFather(m.mother || "");
+  const autoWives = m.father ? getWivesOf(findMemberAnywhere(m.father)) : [];
+  const motherNow = m.mother || motherIdOf(m) || "";
+  motherManual = !!(motherNow && !autoWives.some(w => w.id === motherNow));   // mẹ không phải vợ của Bố → coi là chọn tay
+  updateMotherFromFather(motherNow);
   document.getElementById("m-job").value = m.job || "";
   document.getElementById("m-phone").value = m.phone || "";
   dobSolarEl.value = m.dobSolar || ""; dobLunarEl.value = m.dobLunar || "";
@@ -4374,7 +4400,7 @@ function initTreeZoom() {
 /* =========================================================================
    PHÂN QUYỀN: điện thoại chỉ xem; chỉnh sửa = máy tính + token của chủ dòng họ
    ========================================================================= */
-const APP_VERSION = "1.6.0";   // khớp VERSION trong sw.js
+const APP_VERSION = "1.6.1";   // khớp VERSION trong sw.js
 const DEFAULT_OWNER_REPO = { owner: "darklife19912", repo: "giapha" };
 const OWNER_KEY = "giapha_owner_v1";
 const IS_PHONE = (() => {

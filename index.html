@@ -440,24 +440,24 @@ body { margin:0; background:#f7efe0; color:#3b1f0b; overflow-x:hidden; }
 }
 
 /* ===== KHUNG THẺ (Thẻ.png) – nằm dưới nội dung, vùng an toàn tính theo % ===== */
-#tree-container.card-skin .person-card {
+:is(#tree-container, #ngoai-tree-box).card-skin .person-card {
   width: var(--card-w); height: var(--card-h);
   padding: 0; border: none; outline: none; border-radius: 0;
   background: #fbf1d8 var(--card-img) center / 100% 100% no-repeat;
   box-shadow: 0 6px 14px rgba(0,0,0,.45);
   overflow: visible;
 }
-#tree-container.card-skin .person-card::before,
-#tree-container.card-skin .person-card::after,
-#tree-container.card-skin .card-ornament,
-#tree-container.card-skin .card-knob { display: none; }
-#tree-container.card-skin .photo-wrap {
+:is(#tree-container, #ngoai-tree-box).card-skin .person-card::before,
+:is(#tree-container, #ngoai-tree-box).card-skin .person-card::after,
+:is(#tree-container, #ngoai-tree-box).card-skin .card-ornament,
+:is(#tree-container, #ngoai-tree-box).card-skin .card-knob { display: none; }
+:is(#tree-container, #ngoai-tree-box).card-skin .photo-wrap {
   position: absolute; z-index: 1;
   left: var(--ph-x); top: var(--ph-y); width: var(--ph-w); height: var(--ph-h);
   margin: 0; padding: 0; border: none; border-radius: 0; box-shadow: none; background: #efe2c4;
 }
-#tree-container.card-skin .photo-wrap img { border-radius: 0; }
-#tree-container.card-skin .name-plaque {
+:is(#tree-container, #ngoai-tree-box).card-skin .photo-wrap img { border-radius: 0; }
+:is(#tree-container, #ngoai-tree-box).card-skin .name-plaque {
   position: absolute; z-index: 1;
   left: var(--nm-x); top: var(--nm-y); width: var(--nm-w); height: var(--nm-h);
   display: flex; align-items: center; justify-content: center;
@@ -466,7 +466,7 @@ body { margin:0; background:#f7efe0; color:#3b1f0b; overflow-x:hidden; }
   word-break: break-word; overflow-wrap: anywhere; text-transform: uppercase; text-align: center;
   font-size: max(10px, calc(var(--card-w) * var(--nf, .06)));
 }
-#tree-container.card-skin .dates-plaque {
+:is(#tree-container, #ngoai-tree-box).card-skin .dates-plaque {
   position: absolute; z-index: 1;
   left: var(--dt-x); top: var(--dt-y); width: var(--dt-w); height: var(--dt-h);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -476,21 +476,21 @@ body { margin:0; background:#f7efe0; color:#3b1f0b; overflow-x:hidden; }
   font-size: max(9px, calc(var(--card-w) * .045 * var(--df, 1)));
 }
 /* Thẻ NGƯỜI CHƯA CÓ NGÀY MẤT (còn sống): khung kem The2.webp; nhập ngày mất thì tự đổi sang khung thẻ thường */
-#tree-container.card-skin .person-card.card-alive {
+:is(#tree-container, #ngoai-tree-box).card-skin .person-card.card-alive {
   background: #f9f5ea var(--card2-img) center / 100% 100% no-repeat;
   box-shadow: 0 4px 10px rgba(0,0,0,.35);
   --ph-x: 21%; --ph-y: 13%; --ph-w: 58%; --ph-h: 36%;
   --nm-x: 8%;  --nm-y: 52%; --nm-w: 84%; --nm-h: 14%;
   --dt-x: 16%; --dt-y: 69%; --dt-w: 68%; --dt-h: 9%;
 }
-#tree-container.card-skin .person-card.card-alive .photo-wrap {
+:is(#tree-container, #ngoai-tree-box).card-skin .person-card.card-alive .photo-wrap {
   box-sizing: border-box; border: 2px solid #b5934f; background: #efe6cf;
   box-shadow: 0 0 0 2px #f3e9cf, 0 2px 5px rgba(90,60,20,.35);
 }
-#tree-container.card-skin .d-line { display: block; }
-#tree-container.card-skin .d-line + .d-line::before { content: none; }
-#tree-container.card-skin .founder-star { top: -17px; z-index: 6; }
-#tree-container.card-skin .spouse-link { margin-top: calc(var(--card-h) * .32); }
+:is(#tree-container, #ngoai-tree-box).card-skin .d-line { display: block; }
+:is(#tree-container, #ngoai-tree-box).card-skin .d-line + .d-line::before { content: none; }
+:is(#tree-container, #ngoai-tree-box).card-skin .founder-star { top: -17px; z-index: 6; }
+:is(#tree-container, #ngoai-tree-box).card-skin .spouse-link { margin-top: calc(var(--card-h) * .32); }
 .card-knob {
   position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%);
   width: 18px; height: 10px; background: #b3361c;
@@ -559,6 +559,25 @@ td img.deceased { filter: grayscale(100%); }
   background: rgba(255,255,255,.2); padding: 2px 6px; border-radius: 3px;
   margin-left: 6px; text-transform: none;
 }
+.info-win-header .branch-tag.has-tree { cursor: pointer; background: #f0a35e; color: #5c0e08; font-weight: bold; text-decoration: underline; }
+.info-win-header .branch-tag.has-tree:hover { background: #fff; }
+.gio-am { color: #7a5a3a; font-size: .92em; }
+.chk-deceased { display: flex !important; flex-direction: row !important; align-items: center; gap: 8px; font-weight: bold; color: #5c0e08; }
+.chk-deceased input { width: 20px; height: 20px; flex: none; margin: 0; }
+.ngoai-tree-overlay { display: none; position: fixed; inset: 0; background: rgba(40,20,10,.55); align-items: center; justify-content: center; padding: 10px; box-sizing: border-box; }
+.ngoai-tree-overlay.active { display: flex; }
+.ngoai-tree-modal { width: min(1200px, 100%); height: min(760px, 100%); background: #f6efdc; border: 3px solid #7a2e0e; border-radius: 10px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+.nt-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #8b2f10; color: #fff; padding: 8px 12px; font-weight: bold; }
+.nt-tools { display: flex; flex: none; }
+#nt-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nt-tools button { background: #f0a35e; color: #5c0e08; border: none; border-radius: 4px; width: 34px; height: 30px; font-size: 18px; font-weight: bold; cursor: pointer; margin-left: 6px; }
+#ngoai-tree-box { flex: 1; overflow: auto; padding: 30px 24px; -webkit-overflow-scrolling: touch; background: #f6efdc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Crect width='6' height='6' fill='%23f6efdc'/%3E%3C/svg%3E"); }
+#ngoai-tree-content { width: max-content; min-width: 100%; display: flex; justify-content: center; }
+#ngoai-tree-content .person-card { cursor: pointer; }
+#ngoai-tree-content .person-card.nt-self { box-shadow: 0 0 0 4px #d4a017, 0 0 16px 6px rgba(212,160,23,.55) !important; }
+body.is-phone .ngoai-tree-overlay, .ngoai-tree-overlay.small { z-index: 4000 !important; padding: 0; }
+body.is-phone .ngoai-tree-modal, .ngoai-tree-overlay.small .ngoai-tree-modal { width: 100vw; height: 100vh; height: 100dvh; border: none; border-radius: 0; }
+body.is-phone .nt-head, .ngoai-tree-overlay.small .nt-head { padding-top: calc(8px + env(safe-area-inset-top, 0px)); }
 .info-win-edit {
   background: #f0a35e; color: #5c0e08; border: none; border-radius: 4px; cursor: pointer;
   font-size: 13px; font-weight: bold; padding: 3px 9px; margin-left: 6px; text-transform: none; letter-spacing: 0;
@@ -844,6 +863,13 @@ body.is-phone .banner-stage { position: absolute; left: 0; top: 0; transform-ori
   <button type="button" id="q-remind" title="Sinh nhật và ngày giỗ">🔔<span id="remind-count"></span></button>
   <button type="button" id="owner-login" title="Đăng nhập chủ dòng họ">🔑</button>
 </div>
+<div id="ngoai-tree-overlay" class="ngoai-tree-overlay">
+  <div class="ngoai-tree-modal">
+    <div class="nt-head"><span id="nt-title">Cây gia phả bên ngoại</span>
+      <span class="nt-tools"><button type="button" id="nt-zoom-out" title="Thu nhỏ">−</button><button type="button" id="nt-zoom-in" title="Phóng to">+</button><button type="button" id="nt-close" title="Đóng">✕</button></span></div>
+    <div id="ngoai-tree-box" class="card-skin"><div id="ngoai-tree-content"></div></div>
+  </div>
+</div>
 <div id="notice-box"></div>
 <button type="button" id="update-btn" hidden>🔄 Cập nhật</button>
 
@@ -1021,6 +1047,7 @@ body.is-phone .banner-stage { position: absolute; left: 0; top: 0; transform-ori
         <label>Ngày mất (Âm - dd/mm/yyyy hoặc chỉ năm)
           <input type="text" id="m-dod-lunar" placeholder="VD: 08/02/Tân Sửu 2021 hoặc 1990">
         </label>
+        <label class="chk-deceased"><input type="checkbox" id="m-deceased"> ✝ Đã mất (tích khi chưa rõ ngày tháng năm mất)</label>
 
         <label>Ảnh đại diện<input type="file" id="m-photo" accept="image/*"></label>
         <label class="full-width">Tiểu sử / Ghi chú
@@ -2543,6 +2570,14 @@ const dobSolarEl = document.getElementById("m-dob-solar");
 const dobLunarEl = document.getElementById("m-dob-lunar");
 const dodSolarEl = document.getElementById("m-dod-solar");
 const dodLunarEl = document.getElementById("m-dod-lunar");
+const deceasedEl = document.getElementById("m-deceased");
+/* có ngày mất thì tự tích "Đã mất" và khóa ô; xóa ngày mất thì mở lại */
+function syncDeceasedBox() {
+  const has = !!(dodSolarEl.value.trim() || dodLunarEl.value.trim());
+  if (has) deceasedEl.checked = true;
+  deceasedEl.disabled = has;
+}
+[dodSolarEl, dodLunarEl].forEach(el => { el.addEventListener("input", syncDeceasedBox); el.addEventListener("change", syncDeceasedBox); });
 formatDateInput(dobSolarEl);
 formatDateInput(dodSolarEl);
 
@@ -2842,6 +2877,7 @@ form.onsubmit = (e) => {
       phone: document.getElementById("m-phone").value.replace(/[^0-9+\-.() ]/g, "").trim(),
       dobSolar: dob, dobLunar: dobLunar,
       dodSolar: dod, dodLunar: dodLunar,
+      deceased: !!(deceasedEl.checked || dod || dodLunar),
       photo,
       note: document.getElementById("m-bio").value.trim()
     };
@@ -2860,14 +2896,14 @@ form.onsubmit = (e) => {
     if (branch === "ngoai") membersNgoai.push(member);
     else members.push(member);
     saveBoth();
-    form.reset(); clearSelFilters();
+    form.reset(); clearSelFilters(); syncDeceasedBox();
     document.getElementById("m-id").value = "";
     resetMotherUI();
     closeForm();
   });
 };
 document.getElementById("btn-reset").onclick = () => {
-  form.reset(); clearSelFilters();
+  form.reset(); clearSelFilters(); syncDeceasedBox();
   document.getElementById("m-id").value = "";
   resetMotherUI();
 };
@@ -2889,7 +2925,7 @@ function renderTable() {
     const spouse = spList.length ? (m.gender === "F" ? "Chồng: " : "Vợ: ") + spList.map((x, i) => (spList.length > 1 ? spouseOrderLabel(i, m.gender) + " " : "") + escHtml(x.name)).join(", ") : "";
     const dob = [m.dobSolar, m.dobLunar].filter(Boolean).join(" | ");
     const dod = [m.dodSolar, m.dodLunar].filter(Boolean).join(" | ");
-    const deceased = !!(m.dodSolar || m.dodLunar);
+    const deceased = isDeceased(m);
     return `<tr>
       <td>${m.photo ? `<img src="${m.photo}" class="${deceased?'deceased':''}">` : ""}</td>
       <td>${m.name}</td>
@@ -2909,7 +2945,7 @@ function renderTable() {
     const spouse = spListN.map(x => x.name).join(", ");
     const dob = [m.dobSolar, m.dobLunar].filter(Boolean).join(" | ");
     const dod = [m.dodSolar, m.dodLunar].filter(Boolean).join(" | ");
-    const deceased = !!(m.dodSolar || m.dodLunar);
+    const deceased = isDeceased(m);
     const spLabelN = spListN.length && spListN[0].gender === "F" ? "Vợ" : "Chồng";
     return `<tr>
       <td>${m.photo ? `<img src="${m.photo}" class="${deceased?'deceased':''}">` : ""}</td>
@@ -2960,6 +2996,7 @@ window.editMember = (id) => {
   document.getElementById("m-phone").value = m.phone || "";
   dobSolarEl.value = m.dobSolar || ""; dobLunarEl.value = m.dobLunar || "";
   dodSolarEl.value = m.dodSolar || ""; dodLunarEl.value = m.dodLunar || "";
+  deceasedEl.checked = isDeceased(m); syncDeceasedBox();
   document.getElementById("m-bio").value = m.note || "";
   openForm();
 };
@@ -3334,7 +3371,7 @@ function renderInfoContent(win, memberId) {
   ensureDates(m);
   win.dataset.memberId = m.id;
 
-  const deceased = !!(m.dodSolar || m.dodLunar);
+  const deceased = isDeceased(m);
   const fatherObj = findMemberAnywhere(m.father);
   const motherObj = findMemberAnywhere(m.mother);
   const spouseObj = findMemberAnywhere(m.spouse);
@@ -3374,7 +3411,7 @@ function renderInfoContent(win, memberId) {
     motherHtml = `Không rõ — Bố có ${mInfo.wives.length} vợ: ${mInfo.wives.map(w => clickable(w)).join(", ")} (chưa xác định Mẹ ruột)`;
   }
   infoHtml += `<div><b>Mẹ:</b> ${motherHtml}</div>`;
-  infoHtml += `<div><b>${m.gender === "F" ? "Chồng" : "Vợ"}:</b> ${spouseList.length ? spouseList.map(sp => clickable(sp)).join(", ") : "Không có"}</div>`;
+  if (spouseList.length) infoHtml += `<div><b>${m.gender === "F" ? "Chồng" : "Vợ"}:</b> ${spouseList.map(sp => clickable(sp)).join(", ")}</div>`;
 
   if (m.dobSolar || m.dobLunar) {
     infoHtml += `<div><b>Ngày sinh:</b> ${m.dobSolar || m.dobLunar}</div>`;
@@ -3385,6 +3422,14 @@ function renderInfoContent(win, memberId) {
     infoHtml += `<div><b>Ngày mất:</b> ${m.dodSolar || m.dodLunar}</div>`;
     if (m.dodSolar && m.dodLunar && m.dodSolar !== m.dodLunar)
       infoHtml += `<div><b>Ngày mất (Âm):</b> ${m.dodLunar}</div>`;
+    /* Ngày giỗ trong năm hiện tại: âm lịch của ngày mất đổi sang dương lịch năm nay */
+    const gDM = deathLunarDM(m), nowY = new Date().getFullYear();
+    if (gDM && (!gDM.year || nowY > gDM.year)) {
+      const gd = gioSolarDate(gDM.day, gDM.month, nowY);
+      if (gd) infoHtml += `<div><b>Ngày giỗ năm ${nowY}:</b> ${formatSolar(gd.getDate(), gd.getMonth() + 1, gd.getFullYear())} <span class="gio-am">(dương lịch — ${pad2(gDM.day)}/${pad2(gDM.month)} âm lịch)</span></div>`;
+    }
+  } else if (m.deceased === true) {
+    infoHtml += `<div><b>Ngày mất:</b> Chưa rõ (đã mất)</div>`;
   }
 
   /* Danh sách vai vế xếp từ CAO xuống THẤP: cao tổ, kỵ, cụ, ông bà, bác/chú/cô/cậu/dì, anh chị em ruột, anh chị em họ,
@@ -3523,7 +3568,8 @@ function renderInfoContent(win, memberId) {
 
   const avatarSvg = m.gender === "F" ? AVATAR_FEMALE : AVATAR_MALE;
   const photoHtml = m.photo ? `<img src="${m.photo}" class="${deceased ? 'deceased' : ''}">` : avatarSvg;
-  const branchTag = (m.branch === "ngoai") ? `<span class="branch-tag">NGOẠI TỘC</span>` : "";
+  const branchTag = (m.branch === "ngoai")
+    ? ((m.father || m.mother) ? `<span class="branch-tag has-tree" role="button" title="Bấm để xem cây gia phả bên ngoại">NGOẠI TỘC ▸ cây</span>` : `<span class="branch-tag">NGOẠI TỘC</span>`) : "";
 
   win.innerHTML = `
     <div class="info-win-header">
@@ -3540,6 +3586,8 @@ function renderInfoContent(win, memberId) {
   `;
 
   win.querySelectorAll("input[data-remind]").forEach(box => { box.onchange = () => setReminder(m.id, box.dataset.remind, box.checked); });
+  const treeTag = win.querySelector(".branch-tag.has-tree");
+  if (treeTag) treeTag.onclick = (e) => { e.stopPropagation(); openNgoaiTree(m.id); };
   const editBtn = win.querySelector(".info-win-edit");
   if (editBtn) editBtn.onclick = (e) => { e.stopPropagation(); if (canEdit()) editMember(m.id); };
   win.querySelector(".info-win-close").onclick = (e) => { e.stopPropagation(); win.remove(); if (history.state && history.state.info) history.back(); };
@@ -3590,7 +3638,7 @@ window.showMemberInfo = (id) => {
   win.addEventListener("mousedown", (e) => {
     const header = e.target.closest(".info-win-header");
     if (!header) return;
-    if (e.target.closest(".info-win-close, .info-win-edit")) return;
+    if (e.target.closest(".info-win-close, .info-win-edit, .branch-tag.has-tree")) return;
     dragging = true; startX = e.clientX; startY = e.clientY;
     const rect = win.getBoundingClientRect();
     origLeft = rect.left; origTop = rect.top;
@@ -3611,7 +3659,7 @@ window.showMemberInfo = (id) => {
   win.addEventListener("touchstart", (e) => {
     const header = e.target.closest(".info-win-header");
     if (!header) return;
-    if (e.target.closest(".info-win-close, .info-win-edit")) return;
+    if (e.target.closest(".info-win-close, .info-win-edit, .branch-tag.has-tree")) return;
     const t = e.touches[0];
     touchDragging = true; touchStartX = t.clientX; touchStartY = t.clientY;
     const rect = win.getBoundingClientRect();
@@ -3806,6 +3854,62 @@ function buildTreeData() {
   return { main, clusters };
 }
 
+/* Cây gia phả bên NGOẠI của một người ngoại tộc: leo lên tổ tiên ngoại tộc cao nhất rồi vẽ xuống (anh chị em, vợ/chồng) */
+function buildNgoaiFamilyTree(m) {
+  const ng = new Set(membersNgoai.map(x => x.id)), all = getAllMembers();
+  let root = m; const seen = new Set([m.id]);
+  for (;;) {
+    const cand = [root.father, root.mother].map(id => id ? findMemberAnywhere(id) : null).filter(Boolean);
+    const up = cand.find(p => ng.has(p.id) && !seen.has(p.id)) || (root === m ? cand.find(p => !seen.has(p.id)) : null);
+    if (!up) break;
+    seen.add(up.id); root = up;
+    if (!ng.has(up.id)) break;
+  }
+  const used = new Set();
+  const build = (x) => {
+    used.add(x.id);
+    const spouses = spousesOf(x).filter(sp => !used.has(sp.id));
+    spouses.forEach(sp => used.add(sp.id));
+    const kids = sortByBirth(all.filter(c => (c.father === x.id || c.mother === x.id || spouses.some(sp => c.father === sp.id || c.mother === sp.id))
+      && (ng.has(c.id) || c.id === m.id) && !used.has(c.id)));
+    const kidNodes = [];
+    kids.forEach(c => { if (!used.has(c.id)) kidNodes.push(build(c)); });
+    return { member: x, spouses, children: kidNodes };
+  };
+  return { root, node: build(root) };
+}
+function openNgoaiTree(id) {
+  const m = findMemberAnywhere(id); if (!m) return;
+  const ov = document.getElementById("ngoai-tree-overlay"), box = document.getElementById("ngoai-tree-box"), content = document.getElementById("ngoai-tree-content");
+  const tc = document.getElementById("tree-container");
+  CARD_VARS.forEach(k => { const v = tc.style.getPropertyValue(k); if (v) box.style.setProperty(k, v); else box.style.removeProperty(k); });
+  box.classList.toggle("card-skin", tc.classList.contains("card-skin"));
+  const t = buildNgoaiFamilyTree(m);
+  document.getElementById("nt-title").textContent = "Cây gia phả bên ngoại — " + t.root.name;
+  content.innerHTML = ""; content.style.zoom = "";
+  const row = document.createElement("div"); row.className = "gen-row"; row.appendChild(renderNode(t.node, false));
+  content.appendChild(row);
+  content.querySelectorAll(".person-card").forEach(c => { if (c.dataset.id === m.id) c.classList.add("nt-self"); });
+  ov.style.zIndex = String(++winZIndex);
+  ov.classList.toggle("small", isSmallScreen());
+  ov.classList.add("active");
+  if (window.__ntSetZ) window.__ntSetZ(isSmallScreen() ? 0.5 : 1);
+  setTimeout(() => { const me = content.querySelector(".nt-self"); if (me) me.scrollIntoView({ block: "center", inline: "center" }); }, 30);
+}
+function initNgoaiTree() {
+  const ov = document.getElementById("ngoai-tree-overlay"), content = document.getElementById("ngoai-tree-content");
+  let z = 1;
+  const setZ = (v) => { z = Math.max(0.3, Math.min(1.6, v)); content.style.zoom = String(z); };
+  window.__ntSetZ = setZ;
+  document.getElementById("nt-close").onclick = () => ov.classList.remove("active");
+  document.getElementById("nt-zoom-in").onclick = () => setZ(z + 0.15);
+  document.getElementById("nt-zoom-out").onclick = () => setZ(z - 0.15);
+  ov.addEventListener("click", (e) => { if (e.target === ov) ov.classList.remove("active"); });
+  /* điện thoại: bấm thẻ trong cây thì đóng cây để cửa sổ thông tin (toàn màn hình) hiện lên */
+  content.addEventListener("click", (e) => { if (isSmallScreen() && e.target.closest(".person-card")) ov.classList.remove("active"); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") ov.classList.remove("active"); });
+  new MutationObserver(() => { if (!ov.classList.contains("active")) { z = 1; content.style.zoom = ""; } }).observe(ov, { attributes: true, attributeFilter: ["class"] });
+}
 function renderTree() {
   const container = document.getElementById("tree-content");
   if (!container) return;
@@ -3878,7 +3982,7 @@ function getDateDisplay(solarStr, lunarStr) {
 }
 
 function createCard(m, isFounder = false) {
-  const deceased = !!(m.dodSolar || m.dodLunar);
+  const deceased = isDeceased(m);
   const div = document.createElement("div");
   div.className = "person-card" + (deceased ? " deceased" : " card-alive");
   const birth = getDateDisplay(m.dobSolar, m.dobLunar);
@@ -4270,7 +4374,7 @@ function initTreeZoom() {
 /* =========================================================================
    PHÂN QUYỀN: điện thoại chỉ xem; chỉnh sửa = máy tính + token của chủ dòng họ
    ========================================================================= */
-const APP_VERSION = "1.5.1";   // khớp VERSION trong sw.js
+const APP_VERSION = "1.6.0";   // khớp VERSION trong sw.js
 const DEFAULT_OWNER_REPO = { owner: "darklife19912", repo: "giapha" };
 const OWNER_KEY = "giapha_owner_v1";
 const IS_PHONE = (() => {
@@ -4412,7 +4516,7 @@ const REMIND_FIELD = { birthday: "notifyBirthday", gio: "notifyGio" };   // thi�
 const REMIND_CACHE = "gp-reminders";
 const pad2 = (n) => String(n).padStart(2, "0");
 const WEEKDAYS = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
-function isDeceased(m) { return !!(m.dodSolar || m.dodLunar); }
+function isDeceased(m) { return !!(m.deceased === true || m.dodSolar || m.dodLunar); }   // deceased: dấu tích "Đã mất" khi chưa rõ ngày mất
 function birthDM(m) {
   const s = parseSolar(String(m.dobSolar || ""));
   return s && !s.yearOnly ? { day: s.day, month: s.month } : null;
@@ -4764,6 +4868,7 @@ function initPhoneShell() {
   initPhoneShell();
   initOwnerUI();
   initReminders();
+  initNgoaiTree();
   initPersistence();
   initPWA();
   initSync();
